@@ -6,7 +6,7 @@
 <title>Furia Callejera</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
   body{overflow-x:hidden}
@@ -46,7 +46,7 @@
   #capa p{font-size:13px;color:var(--tenue);max-width:320px;line-height:1.5}
   #capa button{margin-top:6px;font-family:inherit;font-weight:700;font-size:15px;
                padding:12px 26px;border-radius:13px;border:none;background:var(--ambar);
-               color:#241634;cursor:pointer}
+               color:#0A0E1F;cursor:pointer}
 
   .mandos{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
   .cruz{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:156px}
@@ -57,7 +57,7 @@
   .acciones2 button{padding:18px 0;border-radius:13px;border:2px solid var(--borde);
                     background:var(--panel);color:var(--tinta);cursor:pointer;
                     font-family:var(--display);font-weight:800;font-size:14px}
-  .acciones2 .pu{color:#FFC94A} .acciones2 .pa{color:#6FE7C4}
+  .acciones2 .pu{color:#FFB627} .acciones2 .pa{color:#00E5B0}
   .acciones2 .sa{color:#C58CF0;grid-column:span 2;padding:14px 0}
   button.on{background:#3F2A5C}
   .ayuda{font-size:11px;color:var(--tenue);text-align:center;line-height:1.5}
@@ -121,7 +121,7 @@ const W = 960, H = 540;
 const HONDO0 = 0, HONDO1 = 100;
 const ZONAS = 3, MAX_J = 4;
 
-const COL_J = { A:'#6FA8FF', B:'#FF7B7B', C:'#7BE8A0', D:'#E8C25C' };
+const COL_J = { A:'#6FA8FF', B:'#FF4D6D', C:'#7BE8A0', D:'#E8C25C' };
 const cv = $('lienzo'), cx = cv.getContext('2d');
 
 const NIVEL = {
@@ -593,7 +593,7 @@ function dibujarPersona(o, look, etiqueta){
   function puno(x, y, r){
     cx.fillStyle = piel;
     cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.stroke();
-    cx.strokeStyle = look.venda || '#F3ECFF'; cx.lineWidth = 2.1;
+    cx.strokeStyle = look.venda || '#F3F5FF'; cx.lineWidth = 2.1;
     cx.beginPath(); cx.moveTo(x-r*0.9, y-1.4); cx.lineTo(x+r*0.9, y-1.4); cx.stroke();
     cx.beginPath(); cx.moveTo(x-r*0.9, y+1.6); cx.lineTo(x+r*0.9, y+1.6); cx.stroke();
     cx.strokeStyle = '#120B24'; cx.lineWidth = 1.7;
@@ -705,8 +705,8 @@ function dibujarPersona(o, look, etiqueta){
 
 const OSCURO = { A:'#2E5AA8', B:'#A83E3E', C:'#3E9B5E', D:'#A88A2E' };
 const LOOK_J = r => ({ ropa: COL_J[r] || '#6FA8FF', oscuro: OSCURO[r] || '#2E5AA8',
-                       piel:'#F0C9A0', pant:'#2E2450', pelo:'#F3ECFF',
-                       venda:'#F3ECFF', tipoPelo:'cinta', ancho:1, hebilla:'#E8C25C' });
+                       piel:'#F0C9A0', pant:'#2E2450', pelo:'#F3F5FF',
+                       venda:'#F3F5FF', tipoPelo:'cinta', ancho:1, hebilla:'#E8C25C' });
 const LOOK_E = {
   maton: { ropa:TIPOS.maton.col, oscuro:'#5E3A85', piel:'#D9A97F', pant:'#3A2A4E',
            pelo:TIPOS.maton.pelo, tipoPelo:'cresta', venda:'#D9A97F', ancho:0.95 },
@@ -723,7 +723,7 @@ function barraEnemigo(e){
   const [sx, sy] = aPantalla(e.x, e.y, e.z);
   const s = escala(e.y);
   cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(sx-18, sy-98*s, 36, 5);
-  cx.fillStyle = e.v/e.vmax > 0.35 ? '#FFC94A' : '#FF7B7B';
+  cx.fillStyle = e.v/e.vmax > 0.35 ? '#FFB627' : '#FF4D6D';
   cx.fillRect(sx-18, sy-98*s, 36*(e.v/e.vmax), 5);
 }
 
@@ -938,15 +938,15 @@ window.addEventListener('load', () => setTimeout(() => {
     const rotos = res.filter(Boolean);
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;inset:0;z-index:999;display:grid;place-content:center;' +
-      'gap:10px;padding:24px;text-align:center;background:#241634;color:#F3ECFF;' +
+      'gap:10px;padding:24px;text-align:center;background:#0A0E1F;color:#F3F5FF;' +
       'font-family:system-ui,sans-serif';
     d.innerHTML = '<h2 style="font-size:20px">El juego no pudo cargar</h2>' +
       (rotos.length
-        ? '<p style="color:#FF7B7B;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
-          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#A794C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
-        : '<p style="font-size:14px;color:#A794C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
+        ? '<p style="color:#FF4D6D;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
+          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#8892C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
+        : '<p style="font-size:14px;color:#8892C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
           'Recarga forzando la caché: <b>Ctrl+Shift+R</b> en PC, o cierra la pestaña y vuelve a abrirla en el celular.</p>') +
-      '<a href="index.html" style="color:#FFC94A;font-size:13px">◀ Volver a la sala de juegos</a>';
+      '<a href="index.html" style="color:#FFB627;font-size:13px">◀ Volver a la sala de juegos</a>';
     document.body.appendChild(d);
   });
 }, 2500));

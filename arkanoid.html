@@ -6,51 +6,67 @@
 <title>Arkanoid</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   :root{
-    --fondo:#241634;
-    --panel:#31204A;
-    --ambar:#FFC94A;
-    --menta:#6FE7C4;
-    --tinta:#F3ECFF;
-    --tenue:#A794C4;
+    --fondo:#0A0E1F;
+    --panel:#131A34;
+    --ambar:#FFB627;
+    --menta:#00E5B0;
+    --tinta:#F3F5FF;
+    --tenue:#8892C4;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{
-    background:radial-gradient(120% 80% at 50% -10%, #3A2352 0%, transparent 60%), var(--fondo);
+    position:relative;isolation:isolate;
+    background:
+      radial-gradient(55% 40% at 10% 0%, rgba(178,75,243,.18) 0%, transparent 60%),
+      radial-gradient(50% 36% at 100% 6%, rgba(0,229,176,.12) 0%, transparent 60%),
+      var(--fondo);
     color:var(--tinta);
     font-family:'DM Sans',system-ui,sans-serif;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
     padding:12px calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));
-    touch-action:none;user-select:none;
+    touch-action:none;user-select:none;gap:6px;
   }
+  a.inicio{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;
+    font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;text-decoration:none;
+    color:var(--tinta);background:var(--panel);border:2px solid #2A3358;border-radius:11px;
+    transition:border-color .15s,transform .15s;
+  }
+  a.inicio:hover{border-color:var(--ambar);transform:translateX(-2px)}
   .hud{
     width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;
     padding:0 4px 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);
   }
-  .hud b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:20px;color:var(--tinta);letter-spacing:0}
+  .hud b{display:block;font-family:'Press Start 2P','Bricolage Grotesque',sans-serif;font-weight:400;
+         font-size:15px;color:var(--ambar);letter-spacing:0;margin-top:4px;text-shadow:0 0 12px rgba(255,182,39,.4)}
   .hud .centro{text-align:center}
   .hud .der{text-align:right}
-  #vidas{font-size:18px;letter-spacing:2px;color:var(--ambar)}
+  #vidas{font-size:18px;letter-spacing:2px;color:var(--ambar);text-shadow:none}
   .marco{position:relative;width:100%;max-width:420px}
   canvas{
     display:block;width:100%;border-radius:16px;
-    background:rgba(0,0,0,.22);border:2px solid #48305F;
+    background:rgba(0,0,0,.28);border:2px solid #2A3358;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset;
   }
   #capa{
     position:absolute;inset:0;display:grid;place-content:center;text-align:center;
-    gap:10px;padding:24px;background:rgba(36,22,52,.86);border-radius:16px;
+    gap:10px;padding:24px;background:rgba(10,14,31,.9);backdrop-filter:blur(4px);border-radius:16px;
   }
   #capa.oculta{display:none}
   #titulo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(24px,7vw,32px);line-height:1.1}
   #sub{font-size:14px;color:var(--tenue);max-width:240px;margin:0 auto}
   #btn{
     margin-top:6px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:15px;
-    padding:13px 26px;border-radius:14px;border:none;background:var(--ambar);color:#241634;cursor:pointer;
+    padding:13px 26px;border-radius:14px;border:1px solid rgba(255,255,255,.12);
+    background:linear-gradient(180deg,#FFC94A,var(--ambar));color:#0A0E1F;cursor:pointer;
+    box-shadow:0 10px 24px -8px rgba(255,182,39,.5);transition:transform .15s,filter .15s;
   }
-  #btn:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+  #btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  #btn:active{transform:translateY(0) scale(.98)}
+  #btn:focus-visible{outline:2px solid #4FC3FF;outline-offset:3px}
   .pista{margin-top:10px;font-size:12px;color:var(--tenue);text-align:center}
   .marco,.hud{width:100%;max-width:420px}
 </style>
@@ -90,7 +106,7 @@ function ajustar(){
 ajustar();
 addEventListener('resize', ajustar);
 
-const COLORES = ['#FFC94A','#FF8C6B','#E86FA8','#9B7BE8','#6FE7C4'];
+const COLORES = ['#FFB627','#FF8C6B','#E86FA8','#9B7BE8','#00E5B0'];
 const COLS = 7, PAD = 6, MARGEN = 12, ALTO_L = 20, TOPE = 46;
 const ANCHO_L = (W - MARGEN*2 - PAD*(COLS-1)) / COLS;
 
@@ -244,12 +260,12 @@ function dibujar(){
     ctx.fill();
   }
 
-  ctx.fillStyle = '#F3ECFF';
+  ctx.fillStyle = '#F3F5FF';
   ctx.beginPath();
   ctx.roundRect(paleta.x - paleta.w/2, paleta.y, paleta.w, paleta.h, 6);
   ctx.fill();
 
-  ctx.fillStyle = '#6FE7C4';
+  ctx.fillStyle = '#00E5B0';
   ctx.beginPath();
   ctx.arc(bola.x, bola.y, bola.r, 0, Math.PI*2);
   ctx.fill();

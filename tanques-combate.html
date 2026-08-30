@@ -6,7 +6,7 @@
 <title>Combate de tanques</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
   body{overflow-x:hidden}
@@ -37,7 +37,7 @@
   #capa p{font-size:13px;color:var(--tenue);max-width:320px;line-height:1.5}
   #capa button{margin-top:6px;font-family:inherit;font-weight:700;font-size:15px;
                padding:12px 26px;border-radius:13px;border:none;background:var(--ambar);
-               color:#241634;cursor:pointer}
+               color:#0A0E1F;cursor:pointer}
 
   /* Selección de mapa */
   .opciones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -156,7 +156,7 @@ const MAPAS = [
 
 const FIL = 11, COL = 19, T = 40;
 const W = COL*T, H = FIL*T, META = 7, MAX_J = 4;
-const COLORES_J = { A:'#FFC94A', B:'#6FE7C4', C:'#C58CF0', D:'#FF8C6B' };
+const COLORES_J = { A:'#FFB627', B:'#00E5B0', C:'#C58CF0', D:'#FF8C6B' };
 
 /* ── Armas ─────────────────────────────────────────────────
    El cañón es infinito; las otras dos se consiguen en premios. */
@@ -620,7 +620,7 @@ function dibujarTanque(t, color, etiqueta){
   // Cañón: cambia de forma según el arma
   const r = t.retroceso > 0 ? t.retroceso : 0;
   const A = ARMAS[t.arma] || ARMAS.canon;
-  cx.fillStyle = '#F3ECFF';
+  cx.fillStyle = '#F3F5FF';
   if (t.arma === 'metra'){
     cx.fillRect(6 - r, -3.6, 15, 2.6);
     cx.fillRect(6 - r, 1, 15, 2.6);
@@ -731,7 +731,7 @@ function dibujar(){
   }
 
   for (const [rol, t] of Object.entries(todosTanques()))
-    if (t) dibujarTanque(t, COLORES_J[rol] || '#FFC94A',
+    if (t) dibujarTanque(t, COLORES_J[rol] || '#FFB627',
                          rol === miRol ? null : (sala ? sala.nombre(rol) : rol));
 
   for (const h of humo){
@@ -749,7 +749,7 @@ function dibujar(){
 
   if (performance.now() < avisoHasta){
     cx.textAlign = 'center';
-    cx.fillStyle = '#FFC94A';
+    cx.fillStyle = '#FFB627';
     cx.font = '800 30px "Bricolage Grotesque", sans-serif';
     cx.fillText('¡' + aviso.toUpperCase() + '!', W/2, H*0.22);
   }
@@ -961,15 +961,15 @@ window.addEventListener('load', () => setTimeout(() => {
     const rotos = res.filter(Boolean);
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;inset:0;z-index:999;display:grid;place-content:center;' +
-      'gap:10px;padding:24px;text-align:center;background:#241634;color:#F3ECFF;' +
+      'gap:10px;padding:24px;text-align:center;background:#0A0E1F;color:#F3F5FF;' +
       'font-family:system-ui,sans-serif';
     d.innerHTML = '<h2 style="font-size:20px">El juego no pudo cargar</h2>' +
       (rotos.length
-        ? '<p style="color:#FF7B7B;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
-          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#A794C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
-        : '<p style="font-size:14px;color:#A794C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
+        ? '<p style="color:#FF4D6D;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
+          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#8892C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
+        : '<p style="font-size:14px;color:#8892C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
           'Recarga forzando la caché: <b>Ctrl+Shift+R</b> en PC, o cierra la pestaña y vuelve a abrirla en el celular.</p>') +
-      '<a href="index.html" style="color:#FFC94A;font-size:13px">◀ Volver a la sala de juegos</a>';
+      '<a href="index.html" style="color:#FFB627;font-size:13px">◀ Volver a la sala de juegos</a>';
     document.body.appendChild(d);
   });
 }, 2500));

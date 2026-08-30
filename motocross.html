@@ -6,7 +6,7 @@
 <title>Motocross</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
   body{overflow-x:hidden}
@@ -56,7 +56,7 @@
                     transform:translateY(-50%);background:#1B1233;border-radius:2px}
   .ficha{position:absolute;top:50%;transform:translate(-50%,-50%);
          width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
-         font-family:var(--display);font-size:10px;font-weight:800;color:#241634;
+         font-family:var(--display);font-size:10px;font-weight:800;color:#0A0E1F;
          will-change:left;box-shadow:0 0 0 2px rgba(36,22,52,.9)}
   .ficha .mts{position:absolute;top:-15px;left:50%;transform:translateX(-50%);
               font-family:var(--texto);font-size:9px;font-weight:700;
@@ -257,11 +257,11 @@
       <g class="campeon-moto" transform="translate(200,100)">
         <circle cx="-15" cy="0" r="10" fill="none" stroke="#1B1233" stroke-width="4.5"/>
         <circle cx="16" cy="-6" r="9" fill="none" stroke="#1B1233" stroke-width="4"/>
-        <path d="M-15 0 L0 -10 L16 -6" fill="none" stroke="#FFC94A" stroke-width="4"/>
-        <path d="M-1 -11 l6 -9 l7 3" fill="none" stroke="#FFC94A" stroke-width="3.5"/>
-        <circle cx="-1" cy="-23" r="5.5" fill="#F3ECFF"/>
-        <path d="M-8 -17 l7 -4 l7 5" fill="none" stroke="#F3ECFF" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M4 -26 l10 -9" stroke="#F3ECFF" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-15 0 L0 -10 L16 -6" fill="none" stroke="#FFB627" stroke-width="4"/>
+        <path d="M-1 -11 l6 -9 l7 3" fill="none" stroke="#FFB627" stroke-width="3.5"/>
+        <circle cx="-1" cy="-23" r="5.5" fill="#F3F5FF"/>
+        <path d="M-8 -17 l7 -4 l7 5" fill="none" stroke="#F3F5FF" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M4 -26 l10 -9" stroke="#F3F5FF" stroke-width="4" stroke-linecap="round"/>
       </g>
 
       <!-- trofeo -->
@@ -336,7 +336,7 @@ const ESCENARIOS = [
 let escena = ESCENARIOS[0];
 const escenarioPorId = id => ESCENARIOS.find(x => x.id === id) || ESCENARIOS[0];
 
-const COLORES_J = { A:'#FFC94A', B:'#6FE7C4', C:'#C58CF0', D:'#FF8C6B', E:'#7FA6FF' };
+const COLORES_J = { A:'#FFB627', B:'#00E5B0', C:'#C58CF0', D:'#FF8C6B', E:'#7FA6FF' };
 const MAX_J = 5;
 
 const DISTANCIAS = [
@@ -594,7 +594,7 @@ function dibujarMoto(m, camX, color, alfa, etiqueta){
   cx.moveTo(13, YR-9); cx.lineTo(24, YR-6); cx.lineTo(24, YR-3);
   cx.lineTo(13, YR-6); cx.closePath(); cx.fill();
   // Placa portanúmero
-  cx.fillStyle = '#F3ECFF';
+  cx.fillStyle = '#F3F5FF';
   cx.beginPath(); cx.moveTo(11, YR-13); cx.lineTo(17, YR-17);
   cx.lineTo(19, YR-13); cx.lineTo(13, YR-10); cx.closePath(); cx.fill();
   // Escape
@@ -614,7 +614,7 @@ function dibujarMoto(m, camX, color, alfa, etiqueta){
   cx.strokeStyle = '#E85D4A'; cx.lineWidth = 3.4;
   cx.beginPath(); cx.moveTo(6, YR-27); cx.lineTo(9, YR-24); cx.lineTo(14, YR-21); cx.stroke();    // brazo al manillar
   // Casco con visera
-  cx.fillStyle = '#F3ECFF';
+  cx.fillStyle = '#F3F5FF';
   cx.beginPath(); cx.arc(9, YR-31, 4.6, 0, 7); cx.fill();
   cx.fillStyle = color;
   cx.beginPath(); cx.moveTo(12, YR-33); cx.lineTo(17, YR-34);
@@ -752,7 +752,7 @@ function dibujarPublico(camX){
     if (cerca > 130 && (i % 3)) continue;
     const [px, py] = aPantalla(wx, altura(wx), camX);
     const sal = Math.sin(t + i*1.7) > 0.55 ? 3 : 0;
-    const col = ['#FF8C6B','#7FA6FF','#C58CF0','#6FE7C4','#F2D65C'][i % 5];
+    const col = ['#FF8C6B','#7FA6FF','#C58CF0','#00E5B0','#F2D65C'][i % 5];
     cx.fillStyle = 'rgba(0,0,0,.28)';
     cx.fillRect(px-4, py-2, 9, 3);
     cx.fillStyle = col;
@@ -772,20 +772,20 @@ function dibujarPublico(camX){
   if (bx > 60 && Math.abs(bx - camX) < VISTA){
     const [px, py] = aPantalla(bx, altura(bx), camX);
     const ang = Math.sin(performance.now()/120)*0.8;
-    cx.fillStyle = '#F3ECFF';
+    cx.fillStyle = '#F3F5FF';
     cx.fillRect(px-4, py-22, 8, 20);
     cx.fillStyle = '#F0C9A0';
     cx.beginPath(); cx.arc(px, py-26, 4.5, 0, 7); cx.fill();
     cx.save();
     cx.translate(px+4, py-20); cx.rotate(ang);
-    cx.strokeStyle = '#F3ECFF'; cx.lineWidth = 2;
+    cx.strokeStyle = '#F3F5FF'; cx.lineWidth = 2;
     cx.beginPath(); cx.moveTo(0,0); cx.lineTo(16,-4); cx.stroke();
     for (let r0 = 0; r0 < 3; r0++) for (let c0 = 0; c0 < 3; c0++){
-      cx.fillStyle = (r0+c0)%2 ? '#F3ECFF' : '#241634';
+      cx.fillStyle = (r0+c0)%2 ? '#F3F5FF' : '#0A0E1F';
       cx.fillRect(14+c0*7, -16+r0*7, 7, 7);
     }
     cx.restore();
-    cx.fillStyle = '#F3ECFF'; cx.font = '700 12px "DM Sans", sans-serif';
+    cx.fillStyle = '#F3F5FF'; cx.font = '700 12px "DM Sans", sans-serif';
     cx.textAlign = 'center'; cx.fillText('400 m', px, py-44);
   }
 }
@@ -837,10 +837,10 @@ function dibujar(){
     cx.fillStyle = 'rgba(243,236,255,.9)';
     cx.fillRect(px-2, py-esc*4.5, 4, esc*4.5);
     for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++){
-      cx.fillStyle = (r+c)%2 ? '#F3ECFF' : '#241634';
+      cx.fillStyle = (r+c)%2 ? '#F3F5FF' : '#0A0E1F';
       cx.fillRect(px+2+c*9, py-esc*4.5+r*9, 9, 9);
     }
-    cx.fillStyle = '#F3ECFF'; cx.font = '700 13px "DM Sans", sans-serif';
+    cx.fillStyle = '#F3F5FF'; cx.font = '700 13px "DM Sans", sans-serif';
     cx.textAlign = 'left'; cx.fillText(txt, px+2, py-esc*4.5-8);
   }
 
@@ -868,7 +868,7 @@ function dibujar(){
 
   pintarPolvo(dtPolvo, camX);
   for (const [r, f] of Object.entries(fantasmas))
-    dibujarMoto(f, camX, COLORES_J[r] || '#6FE7C4', 0.62, sala ? sala.nombre(r) : r);
+    dibujarMoto(f, camX, COLORES_J[r] || '#00E5B0', 0.62, sala ? sala.nombre(r) : r);
   if (moto){
     if (moto.turbo > 0){                     // estela de turbo
       const [px, py] = aPantalla(moto.x, moto.y, camX);
@@ -879,7 +879,7 @@ function dibujar(){
       cx.beginPath(); cx.arc(px, py-10, 46, 0, 7); cx.fill();
       cx.globalAlpha = 1;
     }
-    dibujarMoto(moto, camX, COLORES_J[miRol] || '#FFC94A', 1, null);
+    dibujarMoto(moto, camX, COLORES_J[miRol] || '#FFB627', 1, null);
   }
   dibujarTacometros();
   dibujarAviso();
@@ -922,7 +922,7 @@ function reloj(cx0, cy0, rad, frac, texto, sub, color, zonaRoja){
   cx.beginPath(); cx.arc(0,0,4,0,7); cx.fill();
 
   cx.textAlign = 'center';
-  cx.fillStyle = '#F3ECFF';
+  cx.fillStyle = '#F3F5FF';
   cx.font = '800 ' + Math.round(rad*0.42) + 'px "Bricolage Grotesque", sans-serif';
   cx.fillText(texto, 0, rad*0.62);
   cx.fillStyle = 'rgba(243,236,255,.55)';
@@ -938,19 +938,19 @@ function dibujarTacometros(){
   const rpm = Math.min(1, v/VMAX + (!moto.suelo && teclas.gas ? 0.22 : 0));
   reloj(m + rad, H - m - rad, rad, rpm,
         (rpm*10).toFixed(1), 'x1000 rpm',
-        rpm > 0.82 ? '#FF7B7B' : '#6FE7C4', 0.82);
+        rpm > 0.82 ? '#FF4D6D' : '#00E5B0', 0.82);
   reloj(W - m - rad, H - m - rad, rad, v/(VMAX*1.28),
         String(Math.round(v*3.6)), 'km/h',
-        moto.turbo > 0 ? '#FFC94A' : '#F3ECFF', null);
+        moto.turbo > 0 ? '#FFB627' : '#F3F5FF', null);
 
   // Turbo restante
   if (moto.turbo > 0){
     const x0 = W/2 - 70, y0 = H - 30;
     cx.fillStyle = 'rgba(16,10,32,.7)';
     cx.beginPath(); cx.roundRect(x0, y0, 140, 20, 10); cx.fill();
-    cx.fillStyle = '#FFC94A';
+    cx.fillStyle = '#FFB627';
     cx.beginPath(); cx.roundRect(x0+3, y0+3, 134*(moto.turbo/TURBO_SEG), 14, 7); cx.fill();
-    cx.fillStyle = '#241634'; cx.textAlign = 'center';
+    cx.fillStyle = '#0A0E1F'; cx.textAlign = 'center';
     cx.font = '800 12px "Bricolage Grotesque", sans-serif';
     cx.fillText('TURBO ' + moto.turbo.toFixed(1) + 's', W/2, y0+14);
   }
@@ -961,7 +961,7 @@ function dibujarAviso(){
   const q = (avisoHasta - performance.now())/1400;
   cx.globalAlpha = Math.min(1, q*2.2);
   cx.textAlign = 'center';
-  cx.fillStyle = '#FFC94A';
+  cx.fillStyle = '#FFB627';
   cx.font = '800 46px "Bricolage Grotesque", sans-serif';
   cx.fillText(avisoTexto, W/2, H*0.3);
   cx.globalAlpha = 1;
@@ -1089,7 +1089,7 @@ function arrancar(e){
 function lanzarConfeti(){
   const cont = $('confeti');
   cont.innerHTML = '';
-  const cols = ['#FFC94A','#6FE7C4','#FF7B7B','#C58CF0','#7FA6FF','#F2D65C'];
+  const cols = ['#FFB627','#00E5B0','#FF4D6D','#C58CF0','#7FA6FF','#F2D65C'];
   for (let i = 0; i < 42; i++){
     const c = document.createElement('i');
     c.style.left = Math.random()*100 + '%';
@@ -1216,7 +1216,7 @@ function pintarParrilla(e){
   const lista = corredores();
   cont.innerHTML = '';
   for (const r of lista){
-    const col = COLORES_J[r] || '#F3ECFF';
+    const col = COLORES_J[r] || '#F3F5FF';
     const div = document.createElement('div');
     const conectado = robot ? true : sala.enLinea(r);
     div.className = 'corredor' + (r === miRol ? ' yo' : '') + (conectado ? '' : ' fuera');
@@ -1252,7 +1252,7 @@ function pintarFichas(e){
     if (!f){
       f = document.createElement('div');
       f.className = 'ficha'; f.id = 'fi-'+r;
-      f.style.background = COLORES_J[r] || '#F3ECFF';
+      f.style.background = COLORES_J[r] || '#F3F5FF';
       f.innerHTML = '<span class="ini"></span><span class="mts"></span>';
       barra.appendChild(f);
     }
@@ -1493,15 +1493,15 @@ window.addEventListener('load', () => setTimeout(() => {
     const rotos = res.filter(Boolean);
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;inset:0;z-index:999;display:grid;place-content:center;' +
-      'gap:10px;padding:24px;text-align:center;background:#241634;color:#F3ECFF;' +
+      'gap:10px;padding:24px;text-align:center;background:#0A0E1F;color:#F3F5FF;' +
       'font-family:system-ui,sans-serif';
     d.innerHTML = '<h2 style="font-size:20px">El juego no pudo cargar</h2>' +
       (rotos.length
-        ? '<p style="color:#FF7B7B;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
-          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#A794C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
-        : '<p style="font-size:14px;color:#A794C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
+        ? '<p style="color:#FF4D6D;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
+          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#8892C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
+        : '<p style="font-size:14px;color:#8892C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
           'Recarga forzando la caché: <b>Ctrl+Shift+R</b> en PC, o cierra la pestaña y vuelve a abrirla en el celular.</p>') +
-      '<a href="index.html" style="color:#FFC94A;font-size:13px">◀ Volver a la sala de juegos</a>';
+      '<a href="index.html" style="color:#FFB627;font-size:13px">◀ Volver a la sala de juegos</a>';
     document.body.appendChild(d);
   });
 }, 2500));
