@@ -6,7 +6,7 @@
 <title>Tres en raya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
   main{max-width:420px;margin:0 auto}
@@ -125,15 +125,15 @@
           <line x1="-16" y1="-46" x2="-16" y2="46"/><line x1="16" y1="-46" x2="16" y2="46"/>
           <line x1="-46" y1="-16" x2="46" y2="-16"/><line x1="-46" y1="16" x2="46" y2="16"/>
         </g>
-        <g class="flota-x" stroke="#FFC94A" stroke-width="7" stroke-linecap="round" fill="none">
+        <g class="flota-x" stroke="#FFB627" stroke-width="7" stroke-linecap="round" fill="none">
           <path d="M-40 -40 L-24 -24 M-24 -40 L-40 -24"/>
           <path d="M-8 -8 L8 8 M8 -8 L-8 8"/>
           <path d="M24 24 L40 40 M40 24 L24 40"/>
         </g>
-        <g stroke="#6FE7C4" stroke-width="6" fill="none" opacity=".8">
+        <g stroke="#00E5B0" stroke-width="6" fill="none" opacity=".8">
           <circle cx="32" cy="-32" r="9"/><circle cx="-32" cy="32" r="9"/>
         </g>
-        <line x1="-48" y1="-48" x2="48" y2="48" stroke="#FF7B7B" stroke-width="7"
+        <line x1="-48" y1="-48" x2="48" y2="48" stroke="#FF4D6D" stroke-width="7"
               stroke-linecap="round" opacity=".9"/>
       </g>
     </svg>
@@ -237,7 +237,7 @@ function dibujarRaya(linea, ganador){
   l.setAttribute('x1', x1 - dx*ext); l.setAttribute('y1', y1 - dy*ext);
   l.setAttribute('x2', x2 + dx*ext); l.setAttribute('y2', y2 + dy*ext);
   l.style.setProperty('--largo', n*(1 + 2*ext));
-  const color = ganador === 'A' ? '#FFC94A' : '#6FE7C4';
+  const color = ganador === 'A' ? '#FFB627' : '#00E5B0';
   l.style.stroke = color;
   l.style.color = color;                    // para el resplandor del drop-shadow
   svg.style.display = 'block';
@@ -248,7 +248,7 @@ addEventListener('resize', () => { if (vistaLinea) dibujarRaya(vistaLinea, vista
 function lanzarConfeti(){
   const cont = $('confeti');
   cont.innerHTML = '';
-  const cols = ['#FFC94A','#6FE7C4','#FF7B7B','#C58CF0','#7FA6FF'];
+  const cols = ['#FFB627','#00E5B0','#FF4D6D','#C58CF0','#7FA6FF'];
   for (let i = 0; i < 36; i++){
     const c = document.createElement('i');
     c.style.left = Math.random()*100 + '%';
@@ -476,15 +476,15 @@ window.addEventListener('load', () => setTimeout(() => {
     const rotos = res.filter(Boolean);
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;inset:0;z-index:999;display:grid;place-content:center;' +
-      'gap:10px;padding:24px;text-align:center;background:#241634;color:#F3ECFF;' +
+      'gap:10px;padding:24px;text-align:center;background:#0A0E1F;color:#F3F5FF;' +
       'font-family:system-ui,sans-serif';
     d.innerHTML = '<h2 style="font-size:20px">El juego no pudo cargar</h2>' +
       (rotos.length
-        ? '<p style="color:#FF7B7B;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
-          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#A794C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
-        : '<p style="font-size:14px;color:#A794C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
+        ? '<p style="color:#FF4D6D;font-size:14px">Faltan estos archivos en el servidor:<br><b>' +
+          rotos.join('<br>') + '</b></p><p style="font-size:13px;color:#8892C4">Súbelos al repositorio y recarga con Ctrl+Shift+R.</p>'
+        : '<p style="font-size:14px;color:#8892C4">Los archivos están, pero el navegador guarda una versión vieja.<br>' +
           'Recarga forzando la caché: <b>Ctrl+Shift+R</b> en PC, o cierra la pestaña y vuelve a abrirla en el celular.</p>') +
-      '<a href="index.html" style="color:#FFC94A;font-size:13px">◀ Volver a la sala de juegos</a>';
+      '<a href="index.html" style="color:#FFB627;font-size:13px">◀ Volver a la sala de juegos</a>';
     document.body.appendChild(d);
   });
 }, 2500));

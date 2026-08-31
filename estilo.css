@@ -1,31 +1,78 @@
+/* ════════════════════════════════════════════════════════════════
+   Sala de juegos — sistema visual "Arcade Neón"
+   Tokens compartidos + componentes (botones, tarjetas, lobby,
+   marcador). Todo lo que un juego no redefine, lo hereda de aquí.
+   ════════════════════════════════════════════════════════════════ */
 :root{
-  --fondo:#241634;--panel:#31204A;--borde:#48305F;
-  --ambar:#FFC94A;--menta:#6FE7C4;--rojo:#FF7B7B;
-  --tinta:#F3ECFF;--tenue:#A794C4;
+  --fondo:#0A0E1F;--fondo2:#050710;--panel:#131A34;--panel2:#1B2447;--borde:#2A3358;
+  --ambar:#FFB627;--menta:#00E5B0;--rojo:#FF4D6D;--violeta:#B24BF3;--azul:#4FC3FF;
+  --tinta:#F3F5FF;--tenue:#8892C4;
   --display:'Bricolage Grotesque',system-ui,sans-serif;
   --texto:'DM Sans',system-ui,sans-serif;
+  --pixel:'Press Start 2P',var(--display);
+  --sombra:0 20px 50px -12px rgba(0,0,0,.6);
+  --anillo:0 0 0 1px rgba(255,255,255,.05) inset;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+/* ── Fondo: cielo profundo + auroras que respiran ─────────────── */
+html{background:var(--fondo)}
 body{
-  background:radial-gradient(120% 80% at 50% -10%,#3A2352 0%,transparent 60%),var(--fondo);
+  position:relative;isolation:isolate;
+  background:
+    radial-gradient(60% 45% at 15% 0%, rgba(178,75,243,.20) 0%, transparent 60%),
+    radial-gradient(55% 40% at 100% 10%, rgba(0,229,176,.14) 0%, transparent 60%),
+    radial-gradient(80% 60% at 50% 100%, rgba(255,182,39,.08) 0%, transparent 60%),
+    var(--fondo);
   color:var(--tinta);font-family:var(--texto);min-height:100dvh;
   padding:22px calc(18px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));
 }
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(80% 70% at 50% 0%, #000 0%, transparent 75%);
+}
+@media (prefers-reduced-motion:no-preference){
+  body::after{
+    content:'';position:fixed;z-index:-1;pointer-events:none;inset:-10% -10%;
+    background:radial-gradient(38% 28% at 20% 20%, rgba(178,75,243,.16), transparent 70%),
+               radial-gradient(32% 24% at 82% 68%, rgba(0,229,176,.13), transparent 70%);
+    animation:deriva 22s ease-in-out infinite alternate;
+  }
+}
+@keyframes deriva{from{transform:translate(0,0) scale(1)}to{transform:translate(3%,4%) scale(1.06)}}
+
 h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,8vw,36px);
    line-height:1.05;letter-spacing:-.02em;text-align:center}
-h1 em{font-style:normal;color:var(--ambar)}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--ambar),#FFD98A);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
 .nota{font-size:14px;color:var(--tenue);text-align:center;line-height:1.5}
 
+/* ── Botones ───────────────────────────────────────────────────── */
 button.accion{
   font-family:var(--texto);font-weight:700;font-size:16px;width:100%;
-  padding:16px;border-radius:15px;border:none;background:var(--ambar);
-  color:#241634;cursor:pointer;transition:filter .15s;
+  padding:16px;border-radius:15px;border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,#FFC94A,var(--ambar));
+  color:#241634;cursor:pointer;position:relative;
+  box-shadow:0 10px 24px -8px rgba(255,182,39,.55), var(--anillo);
+  transition:transform .15s,box-shadow .15s,filter .15s;
 }
-button.accion:hover{filter:brightness(1.08)}
-button.accion.fantasma{background:transparent;color:var(--tenue);border:2px solid var(--borde)}
-button.accion.menta{background:var(--menta)}
-button.accion:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+button.accion:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button.accion:active{transform:translateY(0) scale(.98)}
+button.accion.fantasma{
+  background:rgba(255,255,255,.04);color:var(--tinta);border:2px solid var(--borde);
+  box-shadow:none;
+}
+button.accion.fantasma:hover{border-color:var(--tenue)}
+button.accion.menta{
+  background:linear-gradient(180deg,#3FF0C9,var(--menta));color:#04231C;
+  box-shadow:0 10px 24px -8px rgba(0,229,176,.5), var(--anillo);
+}
+button.accion:disabled{opacity:.4;cursor:default;filter:none;box-shadow:none;transform:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 
 input.campo{
   width:100%;font-family:var(--texto);font-size:16px;padding:15px 16px;
@@ -36,11 +83,14 @@ input.campo:focus{outline:none;border-color:var(--ambar)}
 
 /* ── Pantallas del lobby (lobby.js) ───────────────────── */
 .pantalla{display:none;flex-direction:column;gap:14px}
-.pantalla.activa{display:flex}
-.volver{display:inline-block;font-size:13px;color:var(--tenue);text-decoration:none;margin-bottom:6px}
-.codigo{font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:.22em;
+.pantalla.activa{display:flex;animation:entra .3s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.volver{display:inline-block;font-size:13px;color:var(--tenue);text-decoration:none;margin-bottom:6px;transition:color .15s}
+.volver:hover{color:var(--tinta)}
+.codigo{font-family:var(--pixel);font-weight:400;font-size:34px;letter-spacing:.16em;
         text-align:center;color:var(--ambar);background:var(--panel);
-        border:2px dashed var(--borde);border-radius:18px;padding:20px 10px 20px 22px}
+        border:2px dashed var(--borde);border-radius:18px;padding:22px 10px 22px 22px;
+        text-shadow:0 0 18px rgba(255,182,39,.45)}
 input.codigo-in{font-family:var(--display);font-weight:800;font-size:26px;
                 letter-spacing:.2em;text-align:center;text-transform:uppercase}
 .aviso{font-size:13px;color:var(--rojo);text-align:center;min-height:18px;line-height:1.4}
@@ -50,18 +100,22 @@ input.codigo-in{font-family:var(--display);font-weight:800;font-size:26px;
 
 /* ── Marcador de dos jugadores ────────────────────────── */
 .marcador{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
-.jugador{background:var(--panel);border:2px solid transparent;border-radius:16px;
-         padding:10px 8px;text-align:center;transition:border-color .2s,transform .2s}
-.jugador.activo{border-color:currentColor;transform:translateY(-2px)}
+.jugador{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel);
+         border:2px solid transparent;border-radius:16px;
+         padding:10px 8px;text-align:center;transition:border-color .2s,transform .2s,box-shadow .2s}
+.jugador.activo{border-color:currentColor;transform:translateY(-2px);box-shadow:0 0 0 3px currentColor inset, 0 8px 20px -8px currentColor}
 .jugador[data-rol="A"]{color:var(--ambar)}
 .jugador[data-rol="B"]{color:var(--menta)}
+.jugador[data-rol="C"]{color:var(--violeta)}
+.jugador[data-rol="D"]{color:var(--azul)}
+.jugador[data-rol="E"]{color:var(--rojo)}
 .jugador .nom{font-weight:700;font-size:13px;color:var(--tinta);
               white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jugador .puntos{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.15}
 .jugador .yo{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
 .punto-luz{display:inline-block;width:6px;height:6px;border-radius:50%;
            background:var(--rojo);vertical-align:middle;margin-right:4px}
-.punto-luz.on{background:var(--menta)}
+.punto-luz.on{background:var(--menta);box-shadow:0 0 6px var(--menta)}
 .centro-info{align-self:center;text-align:center;font-size:10px;color:var(--tenue);
              letter-spacing:.1em;text-transform:uppercase}
 .centro-info b{display:block;font-family:var(--display);font-size:19px;
@@ -72,8 +126,8 @@ input.codigo-in{font-family:var(--display);font-weight:800;font-size:26px;
 
 /* Botones de nivel del robot */
 button.accion.nivel{text-align:left;padding:14px 16px;background:var(--panel);
-                    color:var(--tinta);border:2px solid var(--borde)}
-button.accion.nivel:hover{border-color:var(--ambar)}
+                    color:var(--tinta);border:2px solid var(--borde);box-shadow:none}
+button.accion.nivel:hover{border-color:var(--ambar);transform:none}
 button.accion.nivel b{display:block;font-family:var(--display);font-weight:800;font-size:17px}
 button.accion.nivel span{display:block;font-weight:400;font-size:12px;
                          color:var(--tenue);margin-top:2px;line-height:1.35}
@@ -114,11 +168,12 @@ a.inicio:active{transform:scale(.97)}
 .quien-sala{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
             background:var(--panel);border:2px solid var(--borde);border-radius:11px;
             padding:6px 10px}
-.quien-sala i{width:8px;height:8px;border-radius:50%;background:var(--menta)}
+.quien-sala i{width:8px;height:8px;border-radius:50%;background:var(--menta);box-shadow:0 0 6px var(--menta)}
 
 /* Código de sala visible dentro del juego */
 .chip-sala{display:inline-block;margin:0 0 8px 8px;padding:7px 12px;
-           font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.14em;
+           font-family:var(--pixel);font-size:11px;letter-spacing:.1em;
            color:var(--ambar);background:var(--panel);
-           border:2px dashed var(--borde);border-radius:11px;cursor:pointer}
+           border:2px dashed var(--borde);border-radius:11px;cursor:pointer;
+           transition:border-color .15s}
 .chip-sala:hover{border-color:var(--ambar)}

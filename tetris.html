@@ -6,60 +6,76 @@
 <title>Tetris</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   :root{
-    --fondo:#241634;
-    --panel:#31204A;
-    --borde:#48305F;
-    --ambar:#FFC94A;
-    --menta:#6FE7C4;
-    --tinta:#F3ECFF;
-    --tenue:#A794C4;
+    --fondo:#0A0E1F;
+    --panel:#131A34;
+    --borde:#2A3358;
+    --ambar:#FFB627;
+    --menta:#00E5B0;
+    --tinta:#F3F5FF;
+    --tenue:#8892C4;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{
-    background:radial-gradient(120% 80% at 50% -10%, #3A2352 0%, transparent 60%), var(--fondo);
+    position:relative;isolation:isolate;
+    background:
+      radial-gradient(55% 40% at 10% 0%, rgba(178,75,243,.18) 0%, transparent 60%),
+      radial-gradient(50% 36% at 100% 6%, rgba(0,229,176,.12) 0%, transparent 60%),
+      var(--fondo);
     color:var(--tinta);font-family:'DM Sans',system-ui,sans-serif;
     display:flex;flex-direction:column;align-items:center;
     padding:10px calc(10px + env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
     touch-action:none;user-select:none;gap:8px;
   }
+  a.inicio{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;
+    font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;text-decoration:none;
+    color:var(--tinta);background:var(--panel);border:2px solid var(--borde);border-radius:11px;
+    transition:border-color .15s,transform .15s;
+  }
+  a.inicio:hover{border-color:var(--ambar);transform:translateX(-2px)}
   .hud{
     width:100%;max-width:380px;display:flex;justify-content:space-between;align-items:center;gap:10px;
     font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue);
   }
-  .hud b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:19px;color:var(--tinta);letter-spacing:0}
+  .hud b{display:block;font-family:'Press Start 2P',sans-serif;font-weight:400;font-size:15px;
+         color:var(--ambar);letter-spacing:0;margin-top:4px;text-shadow:0 0 12px rgba(255,182,39,.4)}
   .siguiente{display:flex;align-items:center;gap:8px}
-  #proximo{background:rgba(0,0,0,.25);border:2px solid var(--borde);border-radius:10px;width:56px;height:42px}
+  #proximo{background:rgba(0,0,0,.3);border:2px solid var(--borde);border-radius:10px;width:56px;height:42px}
 
   .marco{position:relative;flex:1;min-height:0;display:flex;justify-content:center}
   body>.mandos{width:100%;max-width:420px}
   canvas#lienzo{
-    height:100%;aspect-ratio:1/2;background:rgba(0,0,0,.25);
-    border:2px solid var(--borde);border-radius:12px;
+    height:100%;aspect-ratio:1/2;background:rgba(0,0,0,.3);
+    border:2px solid var(--borde);border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset;
   }
   #capa{
     position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;padding:20px;
-    background:rgba(36,22,52,.88);border-radius:12px;
+    background:rgba(10,14,31,.9);backdrop-filter:blur(4px);border-radius:12px;
   }
   #capa.oculta{display:none}
   #titulo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px}
   #sub{font-size:13px;color:var(--tenue);max-width:200px}
   #btn{margin-top:4px;font-family:inherit;font-weight:700;font-size:15px;padding:12px 24px;
-       border-radius:13px;border:none;background:var(--ambar);color:#241634;cursor:pointer}
+       border-radius:13px;border:1px solid rgba(255,255,255,.12);
+       background:linear-gradient(180deg,#FFC94A,var(--ambar));color:#0A0E1F;cursor:pointer;
+       box-shadow:0 10px 24px -8px rgba(255,182,39,.5);transition:transform .15s,filter .15s}
+  #btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  #btn:active{transform:translateY(0) scale(.98)}
 
   .mandos{width:100%;max-width:380px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .mandos button{
     font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;
     padding:16px 0;border-radius:14px;border:2px solid var(--borde);
-    background:var(--panel);color:var(--tinta);cursor:pointer;
+    background:var(--panel);color:var(--tinta);cursor:pointer;transition:border-color .12s,background .12s;
   }
-  .mandos button:active{background:#3F2A5C}
+  .mandos button:active{background:var(--panel2,#1B2447)}
   .mandos button.girar{color:var(--menta)}
   .mandos button.soltar{color:var(--ambar);font-size:15px}
-  button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+  button:focus-visible{outline:2px solid #4FC3FF;outline-offset:2px}
   .marco,.hud{width:100%;max-width:420px}
 </style>
 </head>
@@ -96,11 +112,11 @@ const ctxP = document.getElementById('proximo').getContext('2d');
 ctxP.scale(2,2);
 
 const PIEZAS = {
-  I:{c:'#6FE7C4', f:[[1,1,1,1]]},
-  O:{c:'#FFC94A', f:[[1,1],[1,1]]},
+  I:{c:'#00E5B0', f:[[1,1,1,1]]},
+  O:{c:'#FFB627', f:[[1,1],[1,1]]},
   T:{c:'#C77BE8', f:[[0,1,0],[1,1,1]]},
   S:{c:'#7BE87B', f:[[0,1,1],[1,1,0]]},
-  Z:{c:'#FF7B7B', f:[[1,1,0],[0,1,1]]},
+  Z:{c:'#FF4D6D', f:[[1,1,0],[0,1,1]]},
   J:{c:'#7B9BE8', f:[[1,0,0],[1,1,1]]},
   L:{c:'#FF9B5B', f:[[0,0,1],[1,1,1]]}
 };

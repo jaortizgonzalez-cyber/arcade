@@ -6,7 +6,7 @@
 <title>Alas de combate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
   body{overflow-x:hidden}
@@ -40,7 +40,7 @@
   #capa p{font-size:13px;color:var(--tenue);max-width:330px;line-height:1.5}
   #capa button{margin-top:6px;font-family:inherit;font-weight:700;font-size:15px;
                padding:12px 26px;border-radius:13px;border:none;background:var(--ambar);
-               color:#241634;cursor:pointer}
+               color:#0A0E1F;cursor:pointer}
 
   .opciones{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
   .opcion{background:var(--panel);border:2px solid var(--borde);border-radius:13px;
@@ -146,7 +146,7 @@ const W = 960, H = 540;
 const MUNDO = 7000, TECHO = 1500;
 const PISTA_X0 = 260, PISTA_X1 = 2100;
 const META = 10, MAX_J = 4;
-const COL_J = { A:'#FFC94A', B:'#6FE7C4', C:'#C58CF0', D:'#FF8C6B' };
+const COL_J = { A:'#FFB627', B:'#00E5B0', C:'#C58CF0', D:'#FF8C6B' };
 
 /* ── Aviones: el rango sube con los derribos ───────────── */
 const RANGOS = [
@@ -738,7 +738,7 @@ function dibujarAvion(a, color, etiqueta){
     cx.strokeStyle = 'rgba(240,236,255,.8)'; cx.lineWidth = 2.4;
     const gir = (performance.now()/22) % 20;
     cx.beginPath(); cx.moveTo(25, -11 + gir*0.2); cx.lineTo(25, 11 - gir*0.2); cx.stroke();
-    cx.fillStyle = '#F3ECFF';
+    cx.fillStyle = '#F3F5FF';
     cx.beginPath(); cx.arc(24, 0, 2.6, 0, 7); cx.fill();
   } else {
     cx.fillStyle = '#2A2140';
@@ -770,7 +770,7 @@ function dibujarAvion(a, color, etiqueta){
   }
   if (a.vida < a.vidaMax){
     cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(sx-18, sy - 28*s, 36, 4);
-    cx.fillStyle = a.vida/a.vidaMax > 0.35 ? '#7BE8A0' : '#FF7B7B';
+    cx.fillStyle = a.vida/a.vidaMax > 0.35 ? '#7BE8A0' : '#FF4D6D';
     cx.fillRect(sx-18, sy - 28*s, 36*(a.vida/a.vidaMax), 4);
   }
 }
@@ -829,8 +829,8 @@ function dibujar(){
 
   // Aviones
   for (const [rol, a] of Object.entries(todosAviones()))
-    if (a) dibujarAvion(a, COL_J[rol] || '#FFC94A', rol === miRol ? null : (sala ? sala.nombre(rol) : rol));
-  bots.forEach((b,i) => dibujarAvion(b, '#FF7B7B', 'Enemigo'));
+    if (a) dibujarAvion(a, COL_J[rol] || '#FFB627', rol === miRol ? null : (sala ? sala.nombre(rol) : rol));
+  bots.forEach((b,i) => dibujarAvion(b, '#FF4D6D', 'Enemigo'));
 
   // Humo y chispas
   for (const h of humo){
@@ -855,7 +855,7 @@ function dibujarHud(){
   cx.fillStyle = 'rgba(16,10,32,.62)';
   cx.beginPath(); cx.roundRect(12, 12, 150, 62, 12); cx.fill();
   cx.textAlign = 'left';
-  cx.fillStyle = '#F3ECFF';
+  cx.fillStyle = '#F3F5FF';
   cx.font = '800 19px "Bricolage Grotesque", sans-serif';
   cx.fillText(Math.round(yo.vel) + ' km/h', 22, 36);
   cx.fillText(Math.round(yo.y) + ' m', 22, 62);
@@ -866,14 +866,14 @@ function dibujarHud(){
   // Aviso de pérdida
   if (!yo.suelo && yo.vel < VMIN_VUELO && yo.vivo){
     cx.textAlign = 'center';
-    cx.fillStyle = Math.floor(performance.now()/220)%2 ? '#FF7B7B' : 'rgba(255,123,123,.35)';
+    cx.fillStyle = Math.floor(performance.now()/220)%2 ? '#FF4D6D' : 'rgba(255,123,123,.35)';
     cx.font = '800 26px "Bricolage Grotesque", sans-serif';
     cx.fillText('¡PÉRDIDA! ACELERA Y PICA', W/2, 60);
   }
   // En pista
   if (yo.suelo && yo.vivo){
     cx.textAlign = 'center';
-    cx.fillStyle = '#F3ECFF';
+    cx.fillStyle = '#F3F5FF';
     cx.font = '800 20px "Bricolage Grotesque", sans-serif';
     cx.fillText(yo.vel < V_DESPEGUE ? 'COGIENDO VELOCIDAD…'
                                     : '¡AHORA! TIRA DEL MORRO ▲', W/2, 56);
@@ -894,7 +894,7 @@ function dibujarHud(){
   // Aviso central
   if (performance.now() < avisoHasta){
     cx.textAlign = 'center';
-    cx.fillStyle = '#FFC94A';
+    cx.fillStyle = '#FFB627';
     cx.font = '800 32px "Bricolage Grotesque", sans-serif';
     cx.fillText('¡' + aviso.toUpperCase() + '!', W/2, H*0.24);
   }
@@ -922,7 +922,7 @@ function pintarEscuadra(e){
   }
   if (soloBot){
     const d = document.createElement('div');
-    d.className = 'piloto'; d.style.color = '#FF7B7B';
+    d.className = 'piloto'; d.style.color = '#FF4D6D';
     d.innerHTML = '<div class="fila"><span class="nm">Escuadra enemiga</span>' +
                   '<span class="dr">' + (marcadorLocal.bot || 0) + '</span></div>' +
                   '<div class="rango">' + bots.filter(b=>b.vivo).length + ' en vuelo</div>';
@@ -1110,12 +1110,12 @@ window.addEventListener('load', () => setTimeout(() => {
       const rotos = res.filter(Boolean);
       const d = document.createElement('div');
       d.style.cssText = 'position:fixed;inset:0;z-index:999;display:grid;place-content:center;' +
-        'gap:10px;padding:24px;text-align:center;background:#241634;color:#F3ECFF;font-family:system-ui,sans-serif';
+        'gap:10px;padding:24px;text-align:center;background:#0A0E1F;color:#F3F5FF;font-family:system-ui,sans-serif';
       d.innerHTML = '<h2 style="font-size:20px">El juego no pudo cargar</h2>' +
         (rotos.length
-          ? '<p style="color:#FF7B7B;font-size:14px">Faltan estos archivos:<br><b>' + rotos.join('<br>') + '</b></p>'
-          : '<p style="font-size:14px;color:#A794C4">Recarga forzando la caché: <b>Ctrl+Shift+R</b></p>') +
-        '<a href="index.html" style="color:#FFC94A;font-size:13px">◀ Volver a la sala de juegos</a>';
+          ? '<p style="color:#FF4D6D;font-size:14px">Faltan estos archivos:<br><b>' + rotos.join('<br>') + '</b></p>'
+          : '<p style="font-size:14px;color:#8892C4">Recarga forzando la caché: <b>Ctrl+Shift+R</b></p>') +
+        '<a href="index.html" style="color:#FFB627;font-size:13px">◀ Volver a la sala de juegos</a>';
       document.body.appendChild(d);
     });
 }, 2500));
