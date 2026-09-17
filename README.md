@@ -59,6 +59,7 @@ En un par de minutos queda en `https://TU-USUARIO.github.io/sala-de-juegos/`.
 | `lobby.js` | Clase `Lobby`: pantallas de crear/entrar, compartidas |
 | `sonido.js` | Clase `Sonido`: efectos sintetizados, sin archivos |
 | `tanques-combate.html` | Combat de Atari, dos jugadores |
+| `golf.html` | Golf de 9 hoyos, de 1 a 4 jugadores por turnos |
 | `ahorcado.html` | Palabra secreta |
 | `tetris.html` | Tetris |
 | `arkanoid.html` | Arkanoid |

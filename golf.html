@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Golf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fondo:#241634; --panel:#31204A; --borde:#48305F;
+    --ambar:#FFC94A; --menta:#6FE7C4; --rojo:#FF7B7B; --violeta:#9B7BE8;
+    --tinta:#F3ECFF; --tenue:#A794C4;
+    --cesped:#3C8F4C; --cesped-osc:#2E7A3E; --rough:#276332; --ob:#1B4423;
+    --verde-put:#57C46E; --arena:#E4C382; --agua:#3E86D8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overscroll-behavior:none}
+  body{
+    background:radial-gradient(120% 80% at 50% -10%, #3A2352 0%, transparent 60%), var(--fondo);
+    color:var(--tinta); font-family:'DM Sans',system-ui,sans-serif;
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding:12px calc(12px + env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom));
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
+  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+  button{touch-action:manipulation;font-family:inherit}
+  canvas{touch-action:none;display:block}
+  [hidden]{display:none !important}
+
+  a.inicio{
+    align-self:flex-start; display:inline-flex; align-items:center; gap:6px;
+    margin:0 0 10px; padding:8px 14px; font-size:13px; font-weight:700; text-decoration:none;
+    color:var(--tinta); background:var(--panel); border:2px solid var(--borde); border-radius:12px;
+    transition:border-color .15s, transform .15s;
+  }
+  a.inicio:hover{border-color:var(--ambar); transform:translateX(-2px)}
+
+  .envoltura{width:100%; max-width:440px; display:flex; flex-direction:column; gap:10px}
+
+  /* ── Cabecera del hoyo ─────────────────────────────────── */
+  .cab-hoyo{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    background:var(--panel); border:2px solid var(--borde); border-radius:14px; padding:10px 14px;
+  }
+  .cab-hoyo .dato{text-align:center}
+  .cab-hoyo .dato b{display:block; font-family:'Bricolage Grotesque',sans-serif; font-size:18px; line-height:1.1}
+  .cab-hoyo .dato span{font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--tenue)}
+  .cab-hoyo .viento{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--tenue)}
+  .cab-hoyo .viento .flecha-viento{display:inline-block; font-size:16px; transition:transform .3s}
+  .btn-tarjeta{
+    background:transparent; border:2px solid var(--borde); color:var(--tinta);
+    border-radius:10px; padding:6px 9px; font-size:15px; cursor:pointer; line-height:1;
+  }
+  .btn-tarjeta:hover{border-color:var(--ambar)}
+
+  /* ── Marcador de jugadores ─────────────────────────────── */
+  .marcador-golf{display:flex; gap:6px; flex-wrap:wrap}
+  .chip-jug{
+    flex:1 1 auto; min-width:64px; display:flex; align-items:center; gap:6px;
+    background:var(--panel); border:2px solid var(--borde); border-radius:12px; padding:6px 9px;
+    transition:border-color .2s, transform .2s; opacity:.6;
+  }
+  .chip-jug.activo{border-color:currentColor; transform:translateY(-2px); opacity:1}
+  .chip-jug .bola-mini{width:9px; height:9px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(0,0,0,.2) inset}
+  .chip-jug .info{overflow:hidden}
+  .chip-jug .nom{font-size:11px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .chip-jug .golpes{font-family:'Bricolage Grotesque',sans-serif; font-size:14px; line-height:1.1}
+  .chip-jug.embocado{opacity:.85}
+  .chip-jug .golpes em{font-style:normal; font-size:9px; color:var(--tenue); margin-left:2px}
+
+  /* ── Marco del campo ────────────────────────────────────── */
+  .marco{position:relative; width:100%; border-radius:16px; overflow:hidden; border:2px solid var(--borde)}
+  canvas#lienzo{width:100%; background:var(--rough)}
+
+  .aviso-flot{
+    position:absolute; left:50%; top:14px; transform:translate(-50%,-14px); opacity:0;
+    background:rgba(24,14,36,.92); border:2px solid var(--ambar); color:var(--tinta);
+    padding:9px 16px; border-radius:12px; font-size:13px; font-weight:700; text-align:center;
+    max-width:88%; pointer-events:none; transition:opacity .25s, transform .25s; z-index:5;
+  }
+  .aviso-flot.on{opacity:1; transform:translate(-50%,0)}
+
+  .capa{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; padding:22px; text-align:center; background:rgba(20,12,30,.94); z-index:10; overflow-y:auto;
+  }
+  .capa.oculta{display:none}
+  .capa p.nota{font-size:13px; color:var(--tenue); line-height:1.5; max-width:300px}
+  .capa .lema{font-size:12px; color:var(--ambar); letter-spacing:.06em}
+
+  button.accion{
+    font-weight:700; font-size:15px; width:100%; max-width:260px; padding:14px;
+    border-radius:14px; border:none; background:var(--ambar); color:#241634; cursor:pointer;
+  }
+  button.accion.menta{background:var(--menta)}
+  button.accion.fantasma{background:transparent; color:var(--tenue); border:2px solid var(--borde)}
+  button.accion:disabled{opacity:.4}
+
+  .num-jug{display:flex; gap:8px}
+  .num-jug button{
+    width:46px; height:46px; border-radius:50%; border:2px solid var(--borde); background:var(--panel);
+    color:var(--tinta); font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:18px; cursor:pointer;
+  }
+  .num-jug button.sel{border-color:var(--ambar); color:var(--ambar); background:rgba(255,201,74,.12)}
+  .nombres-jug{display:flex; flex-direction:column; gap:8px; width:100%; max-width:260px}
+  .nombres-jug input{
+    font-size:14px; padding:11px 13px; border-radius:11px; border:2px solid var(--borde);
+    background:var(--fondo); color:var(--tinta); text-align:center;
+  }
+  .nombres-jug input:focus{outline:none; border-color:var(--ambar)}
+
+  .resumen-hoyo{width:100%; max-width:320px; text-align:left; font-size:13px}
+  .resumen-hoyo li{list-style:none; padding:6px 0; border-bottom:1px solid var(--borde); display:flex; justify-content:space-between; gap:10px}
+  .resumen-hoyo b{font-family:'Bricolage Grotesque',sans-serif}
+
+  table.tarjeta{width:100%; border-collapse:collapse; font-size:11px}
+  table.tarjeta th,table.tarjeta td{padding:5px 3px; text-align:center; border-bottom:1px solid var(--borde)}
+  table.tarjeta th{color:var(--tenue); font-weight:700; font-size:10px}
+  table.tarjeta td:first-child, table.tarjeta th:first-child{text-align:left; padding-left:4px}
+  table.tarjeta tr.total td{font-weight:800; color:var(--ambar); border-top:2px solid var(--borde); border-bottom:none}
+  .tabla-envoltorio{width:100%; max-width:400px; max-height:44vh; overflow:auto; background:var(--panel); border-radius:12px; padding:8px}
+  .ranking{width:100%; max-width:300px; display:flex; flex-direction:column; gap:6px; text-align:left}
+  .ranking li{list-style:none; display:flex; align-items:center; gap:8px; background:var(--panel); border-radius:10px; padding:8px 12px; font-size:13px}
+  .ranking b{font-family:'Bricolage Grotesque',sans-serif}
+
+  /* ── Panel de control ──────────────────────────────────── */
+  .panel{display:flex; flex-direction:column; gap:9px; background:var(--panel); border:2px solid var(--borde); border-radius:16px; padding:12px; transition:opacity .15s}
+  .panel.bloqueado{opacity:.45; pointer-events:none}
+  .fila-distancia{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; color:var(--tenue)}
+  .fila-distancia b{font-family:'Bricolage Grotesque',sans-serif; font-size:17px; color:var(--tinta)}
+  .fila-distancia .lie{padding:2px 8px; border-radius:8px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em}
+  .lie-tee{background:#3C4E8F55; color:#9FB4FF}
+  .lie-fairway{background:#2E7A3E55; color:#8FE0A2}
+  .lie-rough{background:#4C6B2E55; color:#C4E08F}
+  .lie-bunker{background:#E4C38255; color:#F3DCA0}
+  .lie-green{background:#57C46E55; color:#B6F0C4}
+
+  .palos{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:thin}
+  .palos::-webkit-scrollbar{height:5px}
+  .palos::-webkit-scrollbar-thumb{background:var(--borde); border-radius:4px}
+  .palo{
+    flex:none; min-width:52px; padding:7px 6px; border-radius:10px; border:2px solid var(--borde);
+    background:var(--fondo); color:var(--tinta); text-align:center; cursor:pointer;
+  }
+  .palo b{display:block; font-family:'Bricolage Grotesque',sans-serif; font-size:13px}
+  .palo span{display:block; font-size:9px; color:var(--tenue); margin-top:1px}
+  .palo.sel{border-color:var(--ambar); background:rgba(255,201,74,.12)}
+  .palo.recom:not(.sel)::after{content:'★'; color:var(--ambar); font-size:9px; margin-left:2px}
+  .avisin{font-size:11px; color:var(--rojo); text-align:center; min-height:14px}
+
+  .fila-aim{display:flex; align-items:center; justify-content:center; gap:10px}
+  .fila-aim button{
+    width:40px; height:40px; border-radius:50%; border:2px solid var(--borde); background:var(--fondo);
+    color:var(--tinta); font-size:18px; cursor:pointer;
+  }
+  .fila-aim button:active{background:var(--borde)}
+  .fila-aim .lectura{min-width:104px; text-align:center; font-size:13px}
+  .fila-aim .lectura b{display:block; font-family:'Bricolage Grotesque',sans-serif; font-size:15px}
+  .fila-aim .reset{width:auto; padding:0 10px; font-size:11px; border-radius:10px}
+
+  .medidor-wrap{display:none; flex-direction:column; gap:4px}
+  .medidor-wrap.on{display:flex}
+  .medidor-etq{font-size:11px; color:var(--tenue); display:flex; justify-content:space-between}
+  .medidor-pista{position:relative; height:22px; border-radius:11px; background:#1B1028; overflow:hidden; border:2px solid var(--borde)}
+  .medidor-pista.potencia{background:linear-gradient(90deg,#6FE7C4,#FFC94A 65%,#FF7B7B 92%)}
+  .medidor-pista.precision{background:linear-gradient(90deg,#FF7B7B,#FFC94A 30%,#6FE7C4 48%,#6FE7C4 52%,#FFC94A 70%,#FF7B7B)}
+  .medidor-marca{position:absolute; top:-2px; bottom:-2px; width:3px; background:#241634; box-shadow:0 0 0 2px #F3ECFF}
+
+  button#btnAccion{
+    font-weight:800; font-size:16px; padding:15px; border-radius:14px; border:none;
+    background:var(--ambar); color:#241634; cursor:pointer;
+  }
+  button#btnAccion:active{filter:brightness(.94)}
+  button#btnAccion.rojo{background:var(--rojo)}
+  button#btnAccion.menta{background:var(--menta)}
+
+  .pista-txt{font-size:11px; color:var(--tenue); text-align:center}
+</style>
+</head>
+<body>
+<a class="inicio" href="index.html">◀ Sala de juegos</a>
+
+<div class="envoltura">
+
+  <div class="cab-hoyo">
+    <div class="dato"><span>Hoyo</span><b id="hHoyo">1 / 9</b></div>
+    <div class="dato"><span>Par</span><b id="hPar">4</b></div>
+    <div class="dato"><span>Yardas</span><b id="hYardas">380</b></div>
+    <div class="viento"><span class="flecha-viento" id="hVientoFlecha">➤</span><span id="hVientoTxt">0 mph</span></div>
+    <button class="btn-tarjeta" id="btnVerTarjeta" title="Ver tarjeta">📋</button>
+  </div>
+
+  <div class="marcador-golf" id="marcador"></div>
+
+  <div class="marco">
+    <canvas id="lienzo"></canvas>
+    <div class="aviso-flot" id="aviso"></div>
+
+    <!-- Menú inicial -->
+    <div class="capa" id="capaInicio">
+      <h1>⛳ Golf</h1>
+      <p class="lema">Nueve hoyos · a un solo dispositivo</p>
+      <p class="nota">Elige cuántos van a jugar y pásense el teléfono en cada turno.</p>
+      <div class="num-jug" id="numJug"></div>
+      <div class="nombres-jug" id="nombresJug"></div>
+      <button class="accion" id="btnEmpezar">Empezar partida</button>
+    </div>
+
+    <!-- Presentación de hoyo -->
+    <div class="capa oculta" id="capaHoyo">
+      <h1 id="ihTitulo">Hoyo 1</h1>
+      <p class="lema" id="ihPar">Par 4 · 380 yardas</p>
+      <ul class="resumen-hoyo" id="ihResumen"></ul>
+      <p class="nota" id="ihViento"></p>
+      <button class="accion" id="btnJugarHoyo">Salir al tee</button>
+    </div>
+
+    <!-- Fin de hoyo -->
+    <div class="capa oculta" id="capaFinHoyo">
+      <h2 id="fhTitulo">Hoyo completado</h2>
+      <ul class="resumen-hoyo" id="fhResumen"></ul>
+      <button class="accion menta" id="btnSiguienteHoyo">Siguiente hoyo ▶</button>
+    </div>
+
+    <!-- Tarjeta / resultado final -->
+    <div class="capa oculta" id="capaTarjeta">
+      <h2 id="tjTitulo">Tarjeta</h2>
+      <div class="tabla-envoltorio"><table class="tarjeta" id="tjTabla"></table></div>
+      <ol class="ranking" id="tjRanking"></ol>
+      <button class="accion" id="btnCerrarTarjeta">Cerrar</button>
+      <button class="accion fantasma oculta" id="btnNuevaPartida" hidden>Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="fila-distancia">
+      <span>Al hoyo <b id="pDist">—</b></span>
+      <span class="lie" id="pLie">Tee</span>
+    </div>
+
+    <div class="palos" id="palos"></div>
+    <p class="avisin" id="pAviso"></p>
+
+    <div class="fila-aim" id="filaAim">
+      <button id="aimIzq" aria-label="Apuntar a la izquierda">◀</button>
+      <div class="lectura"><span>Dirección</span><b id="aimLectura">Al banderín</b></div>
+      <button id="aimDer" aria-label="Apuntar a la derecha">▶</button>
+    </div>
+
+    <div class="medidor-wrap" id="medidorWrap">
+      <div class="medidor-etq"><span id="medidorEtq">Potencia</span><span id="medidorVal">0%</span></div>
+      <div class="medidor-pista potencia" id="medidorPista"><div class="medidor-marca" id="medidorMarca"></div></div>
+    </div>
+
+    <button id="btnAccion">Apuntar</button>
+    <p class="pista-txt" id="pista">◀ ▶ para apuntar · toca el botón para golpear</p>
+  </div>
+
+</div>
+
+<script type="module">
+import { Sonido } from './sonido.js?v=4';
+const sonido = new Sonido();
+
+/* ═══════════════════════ Datos del juego ═══════════════════════ */
+
+const W = 360, H = 440;
+const COLORES_J = ['#FFC94A', '#6FE7C4', '#FF7B7B', '#9B7BE8'];
+const ROUGH_MARGEN = 20;     // yardas de rough a cada lado de la calle antes de fuera de límites
+const RADIO_HOYO   = 0.17;   // yardas · el agujero real mide ~11 cm
+const MAX_PUTT_YD  = 30;     // potencia máxima de un putt
+
+const PALOS = [
+  { id:'dr',  nombre:'Driver',          corto:'DR', dist:240, desvio:15 },
+  { id:'m3',  nombre:'Madera 3',        corto:'3M', dist:215, desvio:13 },
+  { id:'h3',  nombre:'Hierro 3',        corto:'3H', dist:195, desvio:11 },
+  { id:'h4',  nombre:'Hierro 4',        corto:'4H', dist:182, desvio:10 },
+  { id:'h5',  nombre:'Hierro 5',        corto:'5H', dist:170, desvio:9  },
+  { id:'h6',  nombre:'Hierro 6',        corto:'6H', dist:158, desvio:8  },
+  { id:'h7',  nombre:'Hierro 7',        corto:'7H', dist:146, desvio:7  },
+  { id:'h8',  nombre:'Hierro 8',        corto:'8H', dist:134, desvio:6  },
+  { id:'h9',  nombre:'Hierro 9',        corto:'9H', dist:120, desvio:5  },
+  { id:'pw',  nombre:'Pitching Wedge',  corto:'PW', dist:104, desvio:4  },
+  { id:'sw',  nombre:'Sand Wedge',      corto:'SW', dist:78,  desvio:5, bunkerOk:true },
+  { id:'pt',  nombre:'Putter',          corto:'PT', dist:0,   desvio:0, putter:true },
+];
+const IDX_PUTTER = PALOS.length - 1;
+
+function crearHoyos(){
+  return [
+    { numero:1, par:4, yardas:380, verdeCx:6, pinBase:{ox:2,oy:0}, radioVerde:11,
+      tramos:[{d:0,cx:0,w:30},{d:150,cx:0,w:34},{d:300,cx:6,w:30},{d:380,cx:6,w:16}],
+      hazards:[{tipo:'bunker',d:340,cx:20,rx:8,ry:10},{tipo:'water',d:180,cx:-24,rx:10,ry:16}],
+      texto:'Calle recta con un lago que castiga el gancho a la izquierda.' },
+    { numero:2, par:3, yardas:175, verdeCx:0, pinBase:{ox:-1,oy:1}, radioVerde:10,
+      tramos:[{d:0,cx:0,w:16},{d:175,cx:0,w:16}],
+      hazards:[{tipo:'bunker',d:170,cx:-14,rx:7,ry:9},{tipo:'bunker',d:172,cx:15,rx:7,ry:9}],
+      texto:'Par 3 directo al green, flanqueado por dos bunkers.' },
+    { numero:3, par:5, yardas:520, verdeCx:-8, pinBase:{ox:0,oy:-2}, radioVerde:13,
+      tramos:[{d:0,cx:0,w:32},{d:200,cx:0,w:34},{d:380,cx:-8,w:30},{d:520,cx:-8,w:16}],
+      hazards:[{tipo:'water',d:380,cx:-2,rx:24,ry:14},{tipo:'bunker',d:480,cx:-24,rx:8,ry:10},{tipo:'bunker',d:492,cx:10,rx:7,ry:9}],
+      texto:'Par 5 largo: un lago cruza la calle, hay que decidir si lo saltas o haces un lay-up.' },
+    { numero:4, par:4, yardas:410, verdeCx:0, pinBase:{ox:1,oy:0}, radioVerde:11,
+      tramos:[{d:0,cx:0,w:26},{d:220,cx:0,w:24},{d:410,cx:0,w:16}],
+      hazards:[{tipo:'bunker',d:230,cx:-18,rx:8,ry:11},{tipo:'water',d:150,cx:20,rx:9,ry:14}],
+      texto:'Calle angosta. El agua acecha a la derecha en el tramo intermedio.' },
+    { numero:5, par:3, yardas:155, verdeCx:0, pinBase:{ox:-2,oy:1}, radioVerde:10,
+      tramos:[{d:0,cx:0,w:14},{d:155,cx:0,w:14}],
+      hazards:[{tipo:'water',d:140,cx:0,rx:16,ry:8},{tipo:'bunker',d:158,cx:16,rx:6,ry:8}],
+      texto:'El agua cubre todo el frente del green: hay que llegar con el carry completo.' },
+    { numero:6, par:4, yardas:350, verdeCx:18, pinBase:{ox:0,oy:0}, radioVerde:11,
+      tramos:[{d:0,cx:0,w:30},{d:170,cx:0,w:28},{d:200,cx:14,w:26},{d:350,cx:18,w:16}],
+      hazards:[{tipo:'bunker',d:190,cx:-6,rx:8,ry:9},{tipo:'bunker',d:330,cx:30,rx:7,ry:9}],
+      texto:'Dogleg a la derecha. Cortar la esquina acorta el hoyo, pero ahí espera un bunker.' },
+    { numero:7, par:5, yardas:545, verdeCx:10, pinBase:{ox:-1,oy:-1}, radioVerde:12,
+      tramos:[{d:0,cx:0,w:32},{d:250,cx:0,w:32},{d:450,cx:10,w:28},{d:545,cx:10,w:16}],
+      hazards:[{tipo:'bunker',d:300,cx:-20,rx:8,ry:10},{tipo:'bunker',d:300,cx:22,rx:8,ry:10},{tipo:'water',d:480,cx:-6,rx:14,ry:10},{tipo:'bunker',d:530,cx:24,rx:7,ry:9}],
+      texto:'El par 5 más largo. Bunkers gemelos a mitad de calle y agua cerca del green.' },
+    { numero:8, par:3, yardas:205, verdeCx:0, pinBase:{ox:1,oy:-1}, radioVerde:11,
+      tramos:[{d:0,cx:0,w:18},{d:205,cx:0,w:18}],
+      hazards:[{tipo:'bunker',d:210,cx:0,rx:9,ry:7},{tipo:'bunker',d:195,cx:-16,rx:7,ry:8}],
+      texto:'Par 3 largo: hace falta un hierro corto o una madera bien golpeada.' },
+    { numero:9, par:4, yardas:400, verdeCx:0, pinBase:{ox:0,oy:1}, radioVerde:11,
+      tramos:[{d:0,cx:0,w:30},{d:200,cx:0,w:30},{d:400,cx:0,w:16}],
+      hazards:[{tipo:'water',d:250,cx:26,rx:14,ry:20},{tipo:'bunker',d:390,cx:-12,rx:8,ry:6}],
+      texto:'Hoyo de cierre. Agua larga a la derecha y un bunker cuidando el green.' },
+  ];
+}
+
+/* ═══════════════════════ Utilidades ═══════════════════════ */
+
+const dist  = (x1,y1,x2,y2) => Math.hypot(x2-x1, y2-y1);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp  = (a,b,t) => a + (b-a) * t;
+const rad   = d => d * Math.PI / 180;
+
+function anchoEnD(hoyo, d){
+  const t = hoyo.tramos;
+  if (d <= t[0].d) return t[0];
+  for (let i = 1; i < t.length; i++){
+    if (d <= t[i].d){
+      const a = t[i-1], b = t[i];
+      const f = (d - a.d) / ((b.d - a.d) || 1);
+      return { cx: lerp(a.cx, b.cx, f), w: lerp(a.w, b.w, f) };
+    }
+  }
+  return t[t.length - 1];
+}
+
+function terrenoEn(hoyo, x, y){
+  if (dist(x, y, hoyo.verdeCentro.x, hoyo.verdeCentro.y) <= hoyo.radioVerde) return 'green';
+  for (const hz of hoyo.hazards){
+    const dx = (x - hz.cx) / hz.rx, dy = (y - hz.d) / hz.ry;
+    if (dx*dx + dy*dy <= 1) return hz.tipo;
+  }
+  if (y < -12 || y > hoyo.yardas + hoyo.radioVerde + 55) return 'ob';
+  const fw = anchoEnD(hoyo, clamp(y, 0, hoyo.yardas));
+  const desv = Math.abs(x - fw.cx);
+  if (desv <= fw.w / 2) return 'fairway';
+  if (desv <= fw.w / 2 + ROUGH_MARGEN) return 'rough';
+  return 'ob';
+}
+
+function factorDistancia(lie, palo){
+  if (lie === 'bunker') return palo.bunkerOk ? 0.55 : 0.34;
+  if (lie === 'rough')  return 0.78;
+  return 1;
+}
+
+function factorDesvio(lie){
+  if (lie === 'bunker') return 1.6;
+  if (lie === 'rough')  return 1.3;
+  return 1;
+}
+
+function terminoGolf(golpes, par){
+  if (golpes === 1) return 'Hoyo en uno 🎉';
+  const d = golpes - par;
+  if (d <= -3) return 'Albatros';
+  if (d === -2) return 'Águila';
+  if (d === -1) return 'Birdie';
+  if (d === 0)  return 'Par';
+  if (d === 1)  return 'Bogey';
+  if (d === 2)  return 'Doble bogey';
+  return '+' + d + ' sobre par';
+}
+
+/* ═══════════════════════ Lienzo ═══════════════════════ */
+
+const lienzo = document.getElementById('lienzo');
+const ctx = lienzo.getContext('2d');
+lienzo.style.aspectRatio = W + '/' + H;
+function ajustar(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  lienzo.width = W * dpr; lienzo.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+ajustar();
+addEventListener('resize', ajustar);
+
+/* ═══════════════════════ Estado global ═══════════════════════ */
+
+let G = null;
+
+function jugadorActivo(){ return G.jugadores[G.turnoActual]; }
+function hoyoActual(){ return G.hoyos[G.hoyoIdx]; }
+
+/* ── Menú inicial: número de jugadores y nombres ── */
+
+let numJugSel = 1;
+const cajaNum = document.getElementById('numJug');
+const cajaNombres = document.getElementById('nombresJug');
+
+function pintarNumJug(){
+  cajaNum.innerHTML = '';
+  for (let n = 1; n <= 4; n++){
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.className = n === numJugSel ? 'sel' : '';
+    b.addEventListener('click', () => { numJugSel = n; pintarNumJug(); pintarNombres(); });
+    cajaNum.appendChild(b);
+  }
+}
+function pintarNombres(){
+  const previos = [...cajaNombres.querySelectorAll('input')].map(i => i.value);
+  cajaNombres.innerHTML = '';
+  for (let i = 0; i < numJugSel; i++){
+    const inp = document.createElement('input');
+    inp.maxLength = 14;
+    inp.placeholder = 'Jugador ' + (i+1);
+    inp.value = previos[i] || '';
+    cajaNombres.appendChild(inp);
+  }
+}
+pintarNumJug(); pintarNombres();
+
+document.getElementById('btnEmpezar').addEventListener('click', () => {
+  const inputs = [...cajaNombres.querySelectorAll('input')];
+  const nombres = inputs.map((inp,i) => inp.value.trim() || ('Jugador ' + (i+1)));
+  document.getElementById('capaInicio').classList.add('oculta');
+  iniciarPartida(nombres);
+});
+
+/* ── Construcción de la partida ── */
+
+function iniciarPartida(nombres){
+  G = {
+    hoyos: crearHoyos(),
+    hoyoIdx: 0,
+    jugadores: nombres.map((n,i) => ({
+      nombre: n, color: COLORES_J[i],
+      total: 0, strokesHole: 0, bola:{x:0,y:0}, bolaAnterior:{x:0,y:0},
+      lie:'tee', holed:false, tarjetas: [],
+    })),
+    orden: nombres.map((_,i) => i),
+    turnoQueue: [],
+    turnoActual: 0,
+    aim: 0, potencia: 0, precision: 0,
+    paloSel: 0,
+    fase: 'apuntando',
+    medidorT: 0,
+    vuelo: null,
+    arrastre: null,
+  };
+  prepararHoyo();
+  requestAnimationFrame(bucle);
+}
+
+function finalCentro(hoyo){ return { x: hoyo.verdeCx, y: hoyo.yardas }; }
+
+function prepararHoyo(){
+  const hoyo = hoyoActual();
+  hoyo.verdeCentro = finalCentro(hoyo);
+  hoyo.pin = { x: hoyo.verdeCx + hoyo.pinBase.ox, y: hoyo.yardas + hoyo.pinBase.oy };
+  hoyo.viento = { dirDeg: Math.floor(Math.random()*360) - 180, mph: Math.floor(Math.random()*13) + 2 };
+  hoyo.pendiente = { x: Math.sin(hoyo.numero*1.7)*0.35, y: Math.cos(hoyo.numero*2.3)*0.15 };
+
+  G.jugadores.forEach(j => { j.bola = {x:0,y:0}; j.bolaAnterior = {x:0,y:0}; j.lie = 'tee'; j.strokesHole = 0; j.holed = false; });
+  G.turnoQueue = [...G.orden];
+  G.turnoActual = G.turnoQueue.shift();
+
+  mostrarIntroHoyo();
+}
+
+/* ═══════════════════════ Turnos ═══════════════════════ */
+
+function prepararTurnoJugador(anunciar){
+  const j = jugadorActivo();
+  const hoyo = hoyoActual();
+  G.aim = 0; G.potencia = 0; G.precision = 0; G.medidorT = 0;
+
+  if (j.lie === 'green'){
+    G.fase = 'puttApuntando';
+    G.paloSel = IDX_PUTTER;
+  } else {
+    G.fase = 'apuntando';
+    const d = dist(j.bola.x, j.bola.y, hoyo.pin.x, hoyo.pin.y);
+    G.paloSel = recomendarPalo(d, j.lie);
+  }
+  if (anunciar){
+    mostrarAviso('Turno de ' + j.nombre);
+    sonido.turno();
+  }
+  actualizarUI();
+}
+
+function recomendarPalo(distanciaRestante, lie){
+  for (let i = PALOS.length - 2; i >= 0; i--){
+    const p = PALOS[i];
+    const eff = p.dist * factorDistancia(lie, p);
+    if (eff >= distanciaRestante * 0.9) return i;
+  }
+  return 0;
+}
+
+function avanzarTurno(){
+  if (G.jugadores.every(j => j.holed)) { terminarHoyo(); return; }
+  if (G.turnoQueue.length){
+    G.turnoActual = G.turnoQueue.shift();
+  } else {
+    const hoyo = hoyoActual();
+    let mejorIdx = -1, mejorD = -1;
+    G.jugadores.forEach((j,i) => {
+      if (j.holed) return;
+      const d = dist(j.bola.x, j.bola.y, hoyo.pin.x, hoyo.pin.y);
+      if (d > mejorD){ mejorD = d; mejorIdx = i; }
+    });
+    G.turnoActual = mejorIdx;
+  }
+  prepararTurnoJugador(G.jugadores.length > 1);
+}
+
+function terminarHoyo(){
+  const hoyo = hoyoActual();
+  G.jugadores.forEach(j => { j.tarjetas[G.hoyoIdx] = j.strokesHole; j.total += j.strokesHole; });
+  G.orden = G.jugadores.map((_,i) => i).sort((a,b) => G.jugadores[a].strokesHole - G.jugadores[b].strokesHole);
+
+  const cont = document.getElementById('fhResumen');
+  cont.innerHTML = '';
+  [...G.jugadores].sort((a,b) => a.strokesHole - b.strokesHole).forEach(j => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span style="color:'+j.color+'">● '+j.nombre+'</span><b>'+j.strokesHole+' · '+terminoGolf(j.strokesHole, hoyo.par)+'</b>';
+    cont.appendChild(li);
+  });
+  document.getElementById('fhTitulo').textContent = 'Hoyo ' + hoyo.numero + ' completado';
+  document.getElementById('btnSiguienteHoyo').textContent = (G.hoyoIdx >= G.hoyos.length - 1) ? 'Ver tarjeta final 🏆' : 'Siguiente hoyo ▶';
+  document.getElementById('capaFinHoyo').classList.remove('oculta');
+  bloquearPanel(true);
+  sonido.avance();
+}
+
+document.getElementById('btnSiguienteHoyo').addEventListener('click', () => {
+  document.getElementById('capaFinHoyo').classList.add('oculta');
+  if (G.hoyoIdx >= G.hoyos.length - 1){
+    mostrarTarjeta(true);
+  } else {
+    G.hoyoIdx++;
+    prepararHoyo();
+  }
+});
+
+/* ═══════════════════════ Presentación / overlays ═══════════════════════ */
+
+function bloquearPanel(on){
+  document.getElementById('panel').classList.toggle('bloqueado', on);
+}
+
+function mostrarIntroHoyo(){
+  const hoyo = hoyoActual();
+  document.getElementById('ihTitulo').textContent = 'Hoyo ' + hoyo.numero;
+  document.getElementById('ihPar').textContent = 'Par ' + hoyo.par + ' · ' + hoyo.yardas + ' yardas';
+  const res = document.getElementById('ihResumen');
+  res.innerHTML = '<li>' + hoyo.texto + '</li>';
+  document.getElementById('ihViento').textContent = '💨 Viento: ' + hoyo.viento.mph + ' mph';
+  document.getElementById('capaHoyo').classList.remove('oculta');
+  bloquearPanel(true);
+}
+
+document.getElementById('btnJugarHoyo').addEventListener('click', () => {
+  document.getElementById('capaHoyo').classList.add('oculta');
+  bloquearPanel(false);
+  prepararTurnoJugador(false);
+  actualizarUI();
+});
+
+function mostrarAviso(txt){
+  const el = document.getElementById('aviso');
+  el.textContent = txt;
+  el.classList.add('on');
+  clearTimeout(mostrarAviso._t);
+  mostrarAviso._t = setTimeout(() => el.classList.remove('on'), 1700);
+}
+
+function mostrarTarjeta(final){
+  const tabla = document.getElementById('tjTabla');
+  let html = '<tr><th>Hoyo</th>';
+  G.hoyos.forEach(h => html += '<th>' + h.numero + '</th>');
+  html += '<th>Tot.</th></tr><tr><th>Par</th>';
+  let sumaPar = 0;
+  G.hoyos.forEach(h => { html += '<td>' + h.par + '</td>'; sumaPar += h.par; });
+  html += '<td>' + sumaPar + '</td></tr>';
+  G.jugadores.forEach(j => {
+    html += '<tr><td style="color:'+j.color+'">● ' + j.nombre + '</td>';
+    G.hoyos.forEach((h,i) => html += '<td>' + (j.tarjetas[i] != null ? j.tarjetas[i] : '—') + '</td>');
+    html += '<td>' + (j.total || '—') + '</td></tr>';
+  });
+  tabla.innerHTML = html;
+
+  const ranking = document.getElementById('tjRanking');
+  ranking.innerHTML = '';
+  const medallas = ['🥇','🥈','🥉','4°'];
+  const btnNueva = document.getElementById('btnNuevaPartida');
+  if (final){
+    document.getElementById('tjTitulo').textContent = '¡Ronda terminada!';
+    const orden = [...G.jugadores].sort((a,b) => a.total - b.total);
+    orden.forEach((j,i) => {
+      const rel = j.total - sumaPar;
+      const li = document.createElement('li');
+      li.innerHTML = '<span>'+medallas[i]+'</span><span style="color:'+j.color+'">● '+j.nombre+'</span><b style="margin-left:auto">'+j.total+' ('+(rel>0?'+':'')+rel+')</b>';
+      ranking.appendChild(li);
+    });
+    btnNueva.hidden = false;
+    sonido.victoria();
+  } else {
+    document.getElementById('tjTitulo').textContent = 'Tarjeta';
+    ranking.innerHTML = '';
+    btnNueva.hidden = true;
+  }
+  document.getElementById('capaTarjeta').classList.remove('oculta');
+}
+document.getElementById('btnVerTarjeta').addEventListener('click', () => {
+  if (!G) return;
+  bloquearPanel(true);
+  mostrarTarjeta(false);
+});
+document.getElementById('btnCerrarTarjeta').addEventListener('click', () => {
+  document.getElementById('capaTarjeta').classList.add('oculta');
+  if (G.fase === 'apuntando' || G.fase === 'puttApuntando') bloquearPanel(false);
+});
+document.getElementById('btnNuevaPartida').addEventListener('click', () => location.reload());
+
+/* ═══════════════════════ Interfaz de control ═══════════════════════ */
+
+const LIE_TXT = { tee:'Tee', fairway:'Calle', rough:'Rough', bunker:'Bunker', green:'Green' };
+
+function actualizarUI(){
+  if (!G) return;
+  const j = jugadorActivo();
+  const hoyo = hoyoActual();
+
+  document.getElementById('hHoyo').textContent = hoyo.numero + ' / ' + G.hoyos.length;
+  document.getElementById('hPar').textContent = hoyo.par;
+  document.getElementById('hYardas').textContent = hoyo.yardas;
+  document.getElementById('hVientoTxt').textContent = hoyo.viento.mph + ' mph';
+  document.getElementById('hVientoFlecha').style.transform = 'rotate(' + hoyo.viento.dirDeg + 'deg)';
+
+  const marc = document.getElementById('marcador');
+  marc.innerHTML = '';
+  G.jugadores.forEach((jj,i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip-jug' + (i === G.turnoActual ? ' activo' : '') + (jj.holed ? ' embocado' : '');
+    chip.style.color = jj.color;
+    chip.innerHTML = '<span class="bola-mini" style="background:'+jj.color+'"></span>' +
+      '<span class="info"><span class="nom">'+jj.nombre+'</span><span class="golpes">'+(jj.strokesHole||0)+(jj.holed?' <em>✓</em>':'')+'</span></span>';
+    marc.appendChild(chip);
+  });
+
+  const d = dist(j.bola.x, j.bola.y, hoyo.pin.x, hoyo.pin.y);
+  document.getElementById('pDist').textContent = j.lie === 'green'
+    ? Math.round(d*3) + ' pies (' + d.toFixed(1) + ' yd)'
+    : Math.round(d) + ' yd';
+  const lieEl = document.getElementById('pLie');
+  lieEl.textContent = LIE_TXT[j.lie] || j.lie;
+  lieEl.className = 'lie lie-' + j.lie;
+
+  pintarPalos(j, d);
+  pintarAim();
+  pintarBotonAccion();
+}
+
+function pintarPalos(j, distanciaRestante){
+  const cont = document.getElementById('palos');
+  cont.innerHTML = '';
+  const enGreen = j.lie === 'green';
+  const recom = enGreen ? IDX_PUTTER : recomendarPalo(distanciaRestante, j.lie);
+  PALOS.forEach((p,i) => {
+    if (enGreen && !p.putter) return;
+    if (!enGreen && p.putter) return;
+    const b = document.createElement('button');
+    b.className = 'palo' + (i === G.paloSel ? ' sel' : '') + (i === recom ? ' recom' : '');
+    const eff = p.putter ? null : Math.round(p.dist * factorDistancia(j.lie, p));
+    b.innerHTML = '<b>' + p.corto + '</b><span>' + (p.putter ? 'Putt' : eff + ' yd') + '</span>';
+    b.addEventListener('click', () => {
+      if (G.fase !== 'apuntando' && G.fase !== 'puttApuntando') return;
+      G.paloSel = i;
+      actualizarUI();
+    });
+    cont.appendChild(b);
+  });
+  const avisin = document.getElementById('pAviso');
+  avisin.textContent = (j.lie === 'bunker' && !PALOS[G.paloSel].bunkerOk)
+    ? '⚠ Desde el bunker conviene un wedge de arena (SW)'
+    : '';
+}
+
+function pintarAim(){
+  document.getElementById('aimLectura').innerHTML =
+    (G.aim === 0 ? 'Al banderín' : (Math.abs(G.aim) + '° ' + (G.aim > 0 ? 'derecha' : 'izquierda')));
+}
+
+function pintarBotonAccion(){
+  const btn = document.getElementById('btnAccion');
+  const pista = document.getElementById('pista');
+  const medidorWrap = document.getElementById('medidorWrap');
+  const filaAim = document.getElementById('filaAim');
+  btn.className = '';
+  medidorWrap.classList.remove('on');
+
+  switch (G.fase){
+    case 'apuntando':
+      btn.textContent = 'Golpear ▶'; btn.disabled = false;
+      filaAim.style.display = 'flex';
+      pista.textContent = '◀ ▶ o arrastra el campo para apuntar';
+      break;
+    case 'potencia':
+      btn.textContent = '¡Toca para fijar potencia!'; btn.className = 'menta';
+      filaAim.style.display = 'none'; medidorWrap.classList.add('on');
+      document.getElementById('medidorEtq').textContent = 'Potencia';
+      document.getElementById('medidorPista').className = 'medidor-pista potencia';
+      pista.textContent = 'Toca cuando la barra marque la potencia que quieres';
+      break;
+    case 'precision':
+      btn.textContent = '¡Toca en el centro!'; btn.className = 'rojo';
+      filaAim.style.display = 'none'; medidorWrap.classList.add('on');
+      document.getElementById('medidorEtq').textContent = 'Precisión';
+      document.getElementById('medidorPista').className = 'medidor-pista precision';
+      pista.textContent = 'El centro es un golpe puro y recto';
+      break;
+    case 'vuelo':
+      btn.textContent = 'En vuelo…'; btn.disabled = true;
+      filaAim.style.display = 'none'; medidorWrap.classList.remove('on');
+      pista.textContent = '';
+      break;
+    case 'puttApuntando':
+      btn.textContent = 'Putt ▶'; btn.disabled = false;
+      filaAim.style.display = 'flex';
+      pista.textContent = '◀ ▶ para leer el break del green';
+      break;
+    case 'puttPotencia':
+      btn.textContent = '¡Toca para golpear!'; btn.className = 'menta';
+      filaAim.style.display = 'none'; medidorWrap.classList.add('on');
+      document.getElementById('medidorEtq').textContent = 'Potencia del putt';
+      document.getElementById('medidorPista').className = 'medidor-pista potencia';
+      pista.textContent = 'Ajusta la potencia según la distancia al hoyo';
+      break;
+    case 'puttVuelo':
+      btn.textContent = 'Rodando…'; btn.disabled = true;
+      filaAim.style.display = 'none'; medidorWrap.classList.remove('on');
+      pista.textContent = '';
+      break;
+  }
+  if (G.fase !== 'vuelo' && G.fase !== 'puttVuelo') btn.disabled = false;
+}
+
+/* ── Controles: apuntar ── */
+
+document.getElementById('aimIzq').addEventListener('click', () => ajustarAim(-5));
+document.getElementById('aimDer').addEventListener('click', () => ajustarAim(5));
+function ajustarAim(delta){
+  if (G.fase !== 'apuntando' && G.fase !== 'puttApuntando') return;
+  const lim = G.fase === 'puttApuntando' ? 25 : 45;
+  G.aim = clamp(G.aim + delta, -lim, lim);
+  pintarAim();
+}
+addEventListener('keydown', e => {
+  if (!G) return;
+  if (e.key === 'ArrowLeft') ajustarAim(-5);
+  if (e.key === 'ArrowRight') ajustarAim(5);
+  if (e.key === ' '){ e.preventDefault(); accionar(); }
+});
+
+lienzo.addEventListener('pointerdown', e => {
+  if (!G || (G.fase !== 'apuntando' && G.fase !== 'puttApuntando')) return;
+  G.arrastre = { x0: e.clientX, aim0: G.aim };
+});
+lienzo.addEventListener('pointermove', e => {
+  if (!G || !G.arrastre) return;
+  const dx = e.clientX - G.arrastre.x0;
+  ajustarAimAbs(G.arrastre.aim0 + dx * 0.35);
+});
+addEventListener('pointerup', () => { if (G) G.arrastre = null; });
+function ajustarAimAbs(v){
+  const lim = G.fase === 'puttApuntando' ? 25 : 45;
+  G.aim = clamp(v, -lim, lim);
+  pintarAim();
+}
+
+/* ── Controles: botón de acción / medidor ── */
+
+document.getElementById('btnAccion').addEventListener('click', accionar);
+
+function accionar(){
+  if (!G) return;
+  if (G.fase === 'apuntando'){ G.fase = 'potencia'; G.medidorT = performance.now(); pintarBotonAccion(); return; }
+  if (G.fase === 'potencia'){ G.potencia = valorMedidorPotencia(); G.fase = 'precision'; G.medidorT = performance.now(); pintarBotonAccion(); return; }
+  if (G.fase === 'precision'){ G.precision = valorMedidorPrecision(); ejecutarGolpe(); return; }
+  if (G.fase === 'puttApuntando'){ G.fase = 'puttPotencia'; G.medidorT = performance.now(); pintarBotonAccion(); return; }
+  if (G.fase === 'puttPotencia'){ G.potencia = valorMedidorPotencia(); ejecutarPutt(); return; }
+}
+
+function valorMedidorPotencia(){
+  const t = (performance.now() - G.medidorT) / 1000;
+  return clamp((Math.sin(t * 2.1 - Math.PI/2) + 1) / 2 * 100, 0, 100);
+}
+function valorMedidorPrecision(){
+  const t = (performance.now() - G.medidorT) / 1000;
+  return clamp(Math.sin(t * 3.6 - Math.PI/2), -1, 1);
+}
+
+/* ═══════════════════════ Física del golpe ═══════════════════════ */
+
+function ejecutarGolpe(){
+  const j = jugadorActivo();
+  const hoyo = hoyoActual();
+  const palo = PALOS[G.paloSel];
+  const lie = j.lie;
+
+  const distBase = palo.dist * factorDistancia(lie, palo);
+  let carry = distBase * (G.potencia / 100);
+
+  const p = G.precision, ap = Math.abs(p);
+  let desvioDeg = 0, factorGolpe = 1, calidad = 'puro';
+  if (ap > 0.85){
+    factorGolpe = 0.45;
+    desvioDeg = Math.sign(p) * palo.desvio * 2.1 * factorDesvio(lie);
+    calidad = 'fallado';
+  } else if (ap > 0.12){
+    const t = (ap - 0.12) / (0.85 - 0.12);
+    factorGolpe = 1 - t * 0.3;
+    desvioDeg = Math.sign(p) * palo.desvio * t * factorDesvio(lie);
+    calidad = t > 0.55 ? 'torcido' : 'decente';
+  }
+  carry *= factorGolpe;
+  carry = Math.max(carry, 4);
+
+  const dx = hoyo.pin.x - j.bola.x, dy = hoyo.pin.y - j.bola.y;
+  const anguloBase = Math.atan2(dx, dy);
+  const anguloTot = anguloBase + rad(G.aim + desvioDeg);
+  const dir = { x: Math.sin(anguloTot), y: Math.cos(anguloTot) };
+
+  const viento = hoyo.viento;
+  const windRad = rad(viento.dirDeg);
+  carry *= 1 + Math.cos(windRad) * (viento.mph / 140);
+  const derivaLateral = Math.sin(windRad) * viento.mph * (carry / 230) * 0.6;
+
+  const aterrizaje = { x: j.bola.x + dir.x*carry + derivaLateral, y: j.bola.y + dir.y*carry };
+  const terrenoAter = terrenoEn(hoyo, aterrizaje.x, aterrizaje.y);
+
+  const pasos = simularRuedo(hoyo, aterrizaje, dir, palo, terrenoAter, carry);
+  const final = pasos.length ? pasos[pasos.length-1] : { ...aterrizaje, terreno: terrenoAter };
+
+  const apex = clamp(carry * (palo.putter ? 0 : 0.11), 3, 26);
+  j.bolaAnterior = { ...j.bola };
+  j.strokesHole++;
+
+  iniciarVueloAnim(j.bola, aterrizaje, pasos, apex, () => resolverGolpe(final, calidad));
+}
+
+function simularRuedo(hoyo, aterrizaje, dir, palo, terrenoInicial, carry){
+  const pasos = [{ x: aterrizaje.x, y: aterrizaje.y, terreno: terrenoInicial }];
+  if (!(terrenoInicial === 'fairway' || terrenoInicial === 'rough' || terrenoInicial === 'green' || terrenoInicial === 'tee')) return pasos;
+
+  let factorBase = terrenoInicial === 'fairway' ? 0.16 : terrenoInicial === 'green' ? 0.09 : terrenoInicial === 'tee' ? 0.14 : 0.05;
+  if (palo.corto === 'PW' || palo.corto === 'SW') factorBase *= 0.5;
+  let restante = factorBase * carry;
+
+  let pos = { ...aterrizaje };
+  let iter = 0;
+  while (restante > 0.4 && iter < 40){
+    iter++;
+    const paso = Math.min(3, restante);
+    pos = { x: pos.x + dir.x*paso, y: pos.y + dir.y*paso };
+    const t2 = terrenoEn(hoyo, pos.x, pos.y);
+    pasos.push({ x: pos.x, y: pos.y, terreno: t2 });
+    if (t2 === 'water' || t2 === 'bunker' || t2 === 'ob') break;
+    restante -= (t2 === 'rough') ? paso * 2.2 : (t2 === 'green') ? paso * 0.7 : paso;
+  }
+  return pasos;
+}
+
+function resolverGolpe(final, calidad){
+  const j = jugadorActivo();
+  const hoyo = hoyoActual();
+
+  if (final.terreno === 'water' || final.terreno === 'ob'){
+    j.strokesHole++;
+    j.bola = { ...j.bolaAnterior };
+    j.lie = terrenoEn(hoyo, j.bola.x, j.bola.y);
+    if (!['tee','fairway','rough','bunker'].includes(j.lie)) j.lie = 'fairway';
+    sonido.chapoteo();
+    mostrarAviso((final.terreno === 'water' ? '💦 ¡Al agua!' : '🌲 ¡Fuera de límites!') + ' +1 golpe de penalidad');
+  } else {
+    j.bola = { x: final.x, y: final.y };
+    j.lie = final.terreno;
+    if (final.terreno === 'bunker') sonido.caida(); else sonido.golpe();
+
+    const dPin = dist(j.bola.x, j.bola.y, hoyo.pin.x, hoyo.pin.y);
+    if (dPin <= RADIO_HOYO){
+      embocar(j, hoyo);
+      return;
+    }
+    const txtCalidad = calidad === 'puro' ? '¡Golpe puro!' : calidad === 'decente' ? 'Golpe decente' : calidad === 'torcido' ? 'Golpe torcido' : '¡Golpe fallado!';
+    const txtLie = final.terreno === 'bunker' ? '· cayó en el bunker' : final.terreno === 'rough' ? '· cayó en el rough' : final.terreno === 'green' ? '· ¡al green!' : '';
+    mostrarAviso(txtCalidad + ' ' + txtLie);
+  }
+  avanzarTurno();
+}
+
+function embocar(j, hoyo){
+  j.holed = true;
+  mostrarAviso('🎉 ¡' + j.nombre + ' embocó con ' + j.strokesHole + '! (' + terminoGolf(j.strokesHole, hoyo.par) + ')');
+  sonido.premio(); sonido.aplausos();
+  avanzarTurno();
+}
+
+/* ── Putting ── */
+
+function ejecutarPutt(){
+  const j = jugadorActivo();
+  const hoyo = hoyoActual();
+  const pin = hoyo.pin;
+
+  const anguloBase = Math.atan2(pin.x - j.bola.x, pin.y - j.bola.y);
+  const ruido = (Math.random() - 0.5) * 2.2;
+  let anguloTot = anguloBase + rad(G.aim + ruido);
+  let dir = { x: Math.sin(anguloTot), y: Math.cos(anguloTot) };
+
+  const potenciaFrac = G.potencia / 100;
+  let restante = potenciaFrac * MAX_PUTT_YD;
+  const pendiente = hoyo.pendiente;
+
+  let pos = { ...j.bola };
+  const pasos = [{ ...pos, terreno:'green' }];
+  let entrado = false;
+  let salioDelGreen = false;
+  let iter = 0;
+
+  while (restante > 0.05 && iter < 260){
+    iter++;
+    const paso = Math.min(0.3, restante);
+    pos = { x: pos.x + dir.x*paso + pendiente.x*paso*0.4, y: pos.y + dir.y*paso + pendiente.y*paso*0.4 };
+    const dnorm = Math.hypot(dir.x + pendiente.x*0.05, dir.y + pendiente.y*0.05) || 1;
+    dir = { x: (dir.x + pendiente.x*0.05)/dnorm, y: (dir.y + pendiente.y*0.05)/dnorm };
+    restante -= paso;
+    const t2 = terrenoEn(hoyo, pos.x, pos.y);
+    pasos.push({ x: pos.x, y: pos.y, terreno: t2 });
+    if (dist(pos.x, pos.y, pin.x, pin.y) <= RADIO_HOYO){ entrado = true; break; }
+    if (t2 !== 'green'){ salioDelGreen = true; break; }
+  }
+
+  j.bolaAnterior = { ...j.bola };
+  j.strokesHole++;
+
+  iniciarVueloAnimPutt(j.bola, pasos, () => resolverPutt(pasos[pasos.length-1], entrado, salioDelGreen));
+}
+
+function resolverPutt(final, entrado, salioDelGreen){
+  const j = jugadorActivo();
+  const hoyo = hoyoActual();
+  sonido.golpe();
+  if (entrado){
+    j.bola = { x: hoyo.pin.x, y: hoyo.pin.y };
+    embocar(j, hoyo);
+    return;
+  }
+  j.bola = { x: final.x, y: final.y };
+  j.lie = salioDelGreen ? (final.terreno === 'bunker' || final.terreno === 'water' ? final.terreno : 'rough') : 'green';
+  if (j.lie === 'water' || j.lie === 'ob'){
+    j.strokesHole++;
+    j.bola = { ...j.bolaAnterior };
+    j.lie = 'green';
+    mostrarAviso('💦 El putt se fue al agua. +1 golpe de penalidad');
+  } else {
+    mostrarAviso(salioDelGreen ? 'Se pasó de largo, fuera del green' : 'A ' + Math.round(dist(j.bola.x,j.bola.y,hoyo.pin.x,hoyo.pin.y)*3) + ' pies del hoyo');
+  }
+  avanzarTurno();
+}
+
+/* ═══════════════════════ Animación de vuelo ═══════════════════════ */
+
+function segmentosDesdePasos(desde, aterrizaje, pasos, conArco){
+  const segmentos = [];
+  const distAire = dist(desde.x, desde.y, aterrizaje.x, aterrizaje.y);
+  if (conArco){
+    segmentos.push({ de:desde, a:aterrizaje, dur: clamp(0.5 + distAire/230*1.1, 0.45, 1.9), arco:true });
+  }
+  let prev = conArco ? aterrizaje : desde;
+  const lista = conArco ? pasos.slice(1) : pasos;
+  for (const p of lista){
+    const d = dist(prev.x, prev.y, p.x, p.y);
+    if (d > 0.04) segmentos.push({ de:prev, a:p, dur: clamp(d/38, 0.05, 0.5), arco:false });
+    prev = p;
+  }
+  if (!segmentos.length) segmentos.push({ de:desde, a:desde, dur:0.15, arco:false });
+  return segmentos;
+}
+
+function iniciarVueloAnim(desde, aterrizaje, pasos, apex, alTerminar){
+  const segmentos = segmentosDesdePasos(desde, aterrizaje, pasos, true);
+  G.fase = 'vuelo';
+  G.vuelo = { segmentos, segIdx:0, t0:performance.now(), apex, alTerminar, tipo:'aire' };
+  pintarBotonAccion();
+}
+function iniciarVueloAnimPutt(desde, pasos, alTerminar){
+  const segmentos = segmentosDesdePasos(desde, desde, pasos, false);
+  G.fase = 'puttVuelo';
+  G.vuelo = { segmentos, segIdx:0, t0:performance.now(), apex:0, alTerminar, tipo:'putt' };
+  pintarBotonAccion();
+}
+
+function actualizarVuelo(){
+  const v = G.vuelo;
+  if (!v) return;
+  const seg = v.segmentos[v.segIdx];
+  const t = seg.dur > 0 ? clamp((performance.now() - v.t0) / 1000 / seg.dur, 0, 1) : 1;
+  v.tActual = t; v.segActual = seg;
+  if (t >= 1){
+    v.segIdx++;
+    v.t0 = performance.now();
+    if (v.segIdx >= v.segmentos.length){
+      const cb = v.alTerminar;
+      G.vuelo = null;
+      cb();
+      actualizarUI();
+    }
+  }
+}
+function posicionVuelo(){
+  const v = G.vuelo;
+  if (!v || !v.segActual) return { x:0, y:0, alto:0 };
+  const seg = v.segActual, t = v.tActual;
+  const x = lerp(seg.de.x, seg.a.x, t);
+  const y = lerp(seg.de.y, seg.a.y, t);
+  const alto = seg.arco ? Math.sin(Math.PI * t) * v.apex : 0;
+  return { x, y, alto };
+}
+
+/* ═══════════════════════ Cámara y dibujo ═══════════════════════ */
+
+function escalaCorredor(){ return W / 100; }
+
+function mundoAPantallaCorredor(x, y, refX, refY){
+  const esc = escalaCorredor();
+  return { sx: W/2 + (x - refX) * esc, sy: H*0.85 - (y - refY) * esc, esc };
+}
+function mundoAPantallaVerde(x, y, hoyo){
+  const esc = W / (hoyo.radioVerde*2 + 10);
+  return { sx: W/2 + (x - hoyo.verdeCentro.x) * esc, sy: H*0.55 - (y - hoyo.verdeCentro.y) * esc, esc };
+}
+
+function dibujarCorredor(){
+  const hoyo = hoyoActual();
+  const j = jugadorActivo();
+  let refX = j.bola.x, refY = j.bola.y;
+  if (G.vuelo){ const p = posicionVuelo(); refX = p.x; refY = p.y; }
+  const esc = escalaCorredor();
+
+  ctx.fillStyle = '#276332';
+  ctx.fillRect(0, 0, W, H);
+
+  const yTop = refY + (H*0.85)/esc;
+  const yBot = refY - (H*0.15)/esc;
+  const paso = 4;
+  ctx.beginPath();
+  let primero = true;
+  for (let y = Math.max(0, yBot); y <= Math.min(hoyo.yardas, yTop); y += paso){
+    const fw = anchoEnD(hoyo, y);
+    const p = mundoAPantallaCorredor(fw.cx - fw.w/2, y, refX, refY);
+    if (primero){ ctx.moveTo(p.sx, p.sy); primero = false; } else ctx.lineTo(p.sx, p.sy);
+  }
+  for (let y = Math.min(hoyo.yardas, yTop); y >= Math.max(0, yBot); y -= paso){
+    const fw = anchoEnD(hoyo, y);
+    const p = mundoAPantallaCorredor(fw.cx + fw.w/2, y, refX, refY);
+    ctx.lineTo(p.sx, p.sy);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#3C8F4C';
+  ctx.fill();
+
+  // franjas de siega
+  ctx.save(); ctx.clip();
+  for (let y = Math.floor(yBot/20)*20; y <= yTop; y += 20){
+    const p1 = mundoAPantallaCorredor(-60, y, refX, refY);
+    const p3 = mundoAPantallaCorredor(-60, y+10, refX, refY);
+    ctx.fillStyle = 'rgba(0,0,0,.05)';
+    ctx.fillRect(0, p1.sy, W, Math.max(1, p3.sy - p1.sy));
+  }
+  ctx.restore();
+
+  hoyo.hazards.forEach(hz => {
+    if (hz.d < yBot - 20 || hz.d > yTop + 20) return;
+    const p = mundoAPantallaCorredor(hz.cx, hz.d, refX, refY);
+    ctx.fillStyle = hz.tipo === 'water' ? '#3E86D8' : '#E4C382';
+    ctx.save(); ctx.translate(p.sx, p.sy); ctx.scale(hz.rx*esc, hz.ry*esc);
+    ctx.beginPath(); ctx.arc(0,0,1,0,Math.PI*2); ctx.fill(); ctx.restore();
+    if (hz.tipo === 'water'){
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.2;
+      for (let k=-1;k<=1;k++){
+        ctx.beginPath();
+        ctx.moveTo(p.sx - hz.rx*esc*0.6, p.sy + k*6);
+        ctx.quadraticCurveTo(p.sx, p.sy + k*6 - 4, p.sx + hz.rx*esc*0.6, p.sy + k*6);
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = 'rgba(150,110,50,.25)';
+      for (let k=0;k<6;k++){
+        const rx = (Math.sin(k*13.1+hz.d)*0.5)*hz.rx*esc*0.7;
+        const ry = (Math.cos(k*7.7+hz.cx)*0.5)*hz.ry*esc*0.7;
+        ctx.beginPath(); ctx.arc(p.sx+rx, p.sy+ry, 1.6, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  });
+
+  if (hoyo.yardas >= yBot - hoyo.radioVerde - 10 && hoyo.yardas <= yTop + hoyo.radioVerde + 10){
+    const pv = mundoAPantallaCorredor(hoyo.verdeCentro.x, hoyo.verdeCentro.y, refX, refY);
+    ctx.fillStyle = '#57C46E';
+    ctx.beginPath(); ctx.arc(pv.sx, pv.sy, hoyo.radioVerde*esc, 0, Math.PI*2); ctx.fill();
+    dibujarBandera(mundoAPantallaCorredor(hoyo.pin.x, hoyo.pin.y, refX, refY), esc);
+  }
+
+  if (0 >= yBot - 6 && 0 <= yTop + 6){
+    const t0 = mundoAPantallaCorredor(-6, -1, refX, refY);
+    ctx.fillStyle = '#8FE0A2';
+    ctx.fillRect(t0.sx, t0.sy - 3*esc, 12*esc, 3*esc);
+  }
+
+  // marcadores de distancia cada 50 yd
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.font = '9px "DM Sans", sans-serif';
+  ctx.textAlign = 'right';
+  for (let y = Math.ceil(yBot/50)*50; y <= yTop; y += 50){
+    if (y <= 0) continue;
+    const restante = Math.round(hoyo.yardas - y);
+    const fw = anchoEnD(hoyo, clamp(y, 0, hoyo.yardas));
+    const p = mundoAPantallaCorredor(fw.cx + fw.w/2 + 4, y, refX, refY);
+    ctx.fillText(restante + 'y', p.sx, p.sy);
+  }
+
+  // otros jugadores en el campo (muñecos)
+  G.jugadores.forEach((jj,i) => {
+    if (i === G.turnoActual || jj.holed) return;
+    if (dist(jj.bola.x, jj.bola.y, refX, refY) > 130) return;
+    const p = mundoAPantallaCorredor(jj.bola.x, jj.bola.y, refX, refY);
+    dibujarMuneco(p.sx, p.sy, jj.color, 0, false, esc, 0.62);
+  });
+
+  // jugador activo + bola
+  if (G.vuelo){
+    const vp = posicionVuelo();
+    const p = mundoAPantallaCorredor(vp.x, vp.y, refX, refY);
+    dibujarBolaEnVuelo(p.sx, p.sy, vp.alto, esc);
+  } else {
+    const p = mundoAPantallaCorredor(j.bola.x, j.bola.y, refX, refY);
+    const anguloDibujo = anguloApuntadoActual();
+    dibujarMuneco(p.sx, p.sy, j.color, anguloDibujo, G.fase === 'potencia' || G.fase === 'precision', esc, 1);
+    dibujarLineaApuntado(p, anguloDibujo, esc);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(p.sx, p.sy - 2, Math.max(2.2, esc*0.05), 0, Math.PI*2); ctx.fill();
+  }
+
+  dibujarMinimapa(hoyo);
+}
+
+function anguloApuntadoActual(){
+  const j = jugadorActivo();
+  const hoyo = hoyoActual();
+  const dx = hoyo.pin.x - j.bola.x, dy = hoyo.pin.y - j.bola.y;
+  return Math.atan2(dx, dy) + rad(G.aim);
+}
+
+function dibujarLineaApuntado(p, angulo, esc){
+  const largo = 26 * esc;
+  ctx.save();
+  ctx.setLineDash([4,4]);
+  ctx.strokeStyle = 'rgba(255,255,255,.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(p.sx, p.sy);
+  ctx.lineTo(p.sx + Math.sin(angulo)*largo, p.sy - Math.cos(angulo)*largo);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function dibujarBandera(p, esc){
+  ctx.strokeStyle = '#F3ECFF'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(p.sx, p.sy - 16); ctx.stroke();
+  ctx.fillStyle = '#FF7B7B';
+  ctx.beginPath(); ctx.moveTo(p.sx, p.sy-16); ctx.lineTo(p.sx+9, p.sy-13); ctx.lineTo(p.sx, p.sy-10); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(p.sx, p.sy+1, 3, 1.3, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function dibujarMuneco(sx, sy, color, angulo, enSwing, esc, escalaMuneco){
+  const s = clamp(esc*0.09, 3.4, 7) * escalaMuneco;
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(angulo);
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(0, s*0.3, s*0.9, s*0.35, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = s*0.45; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-s*0.35, s*0.9); ctx.lineTo(-s*0.15, -s*0.1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(s*0.35, s*0.9); ctx.lineTo(s*0.15, -s*0.1); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(0, -s*0.5, s*0.55, s*0.85, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#F3ECFF';
+  ctx.beginPath(); ctx.arc(0, -s*1.5, s*0.5, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#D8D0E8'; ctx.lineWidth = s*0.22; ctx.lineCap = 'round';
+  const anguloPalo = enSwing ? lerp(-2.3, 0.9, (Math.sin(performance.now()/160)+1)/2) : -0.5;
+  ctx.beginPath();
+  ctx.moveTo(s*0.5, -s*0.3);
+  ctx.lineTo(s*0.5 + Math.sin(anguloPalo)*s*1.6, -s*0.3 - Math.cos(anguloPalo)*s*1.6);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function dibujarBolaEnVuelo(sx, sy, altoYd, esc){
+  const altoPx = altoYd * esc * 0.55;
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.beginPath(); ctx.ellipse(sx, sy, clamp(3.6 - altoYd*0.04,1.2,3.6), clamp(1.6 - altoYd*0.02,0.6,1.6), 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  const r = clamp(2 + altoYd*0.06, 2, 5);
+  ctx.beginPath(); ctx.arc(sx, sy - altoPx, r, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 0.6; ctx.stroke();
+}
+
+function dibujarVerdeZoom(){
+  const hoyo = hoyoActual();
+  const j = jugadorActivo();
+  const esc = W / (hoyo.radioVerde*2 + 10);
+
+  ctx.fillStyle = '#276332'; ctx.fillRect(0, 0, W, H);
+  const centro = mundoAPantallaVerde(hoyo.verdeCentro.x, hoyo.verdeCentro.y, hoyo);
+  ctx.fillStyle = '#57C46E';
+  ctx.beginPath(); ctx.arc(centro.sx, centro.sy, hoyo.radioVerde*esc, 0, Math.PI*2); ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
+  for (let r = 3; r < hoyo.radioVerde; r += 3){
+    ctx.beginPath(); ctx.arc(centro.sx, centro.sy, r*esc, 0, Math.PI*2); ctx.stroke();
+  }
+
+  // flecha de pendiente
+  const pend = hoyo.pendiente;
+  const magPend = Math.hypot(pend.x, pend.y);
+  if (magPend > 0.02){
+    const ang = Math.atan2(pend.x, pend.y);
+    ctx.save();
+    ctx.translate(centro.sx, centro.sy - hoyo.radioVerde*esc - 14);
+    ctx.rotate(ang);
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(0,8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,8); ctx.lineTo(-4,3); ctx.moveTo(0,8); ctx.lineTo(4,3); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '9px "DM Sans"'; ctx.textAlign='center';
+    ctx.fillText('pendiente', centro.sx, centro.sy - hoyo.radioVerde*esc - 20);
+  }
+
+  const pinP = mundoAPantallaVerde(hoyo.pin.x, hoyo.pin.y, hoyo);
+  dibujarBandera(pinP, esc);
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.beginPath(); ctx.arc(pinP.sx, pinP.sy, 3, 0, Math.PI*2); ctx.fill();
+
+  G.jugadores.forEach((jj,i) => {
+    if (jj.lie !== 'green' || jj.holed) return;
+    const p = mundoAPantallaVerde(jj.bola.x, jj.bola.y, hoyo);
+    if (i === G.turnoActual && !G.vuelo){
+      const angulo = Math.atan2(hoyo.pin.x - j.bola.x, hoyo.pin.y - j.bola.y) + rad(G.aim);
+      dibujarMuneco(p.sx, p.sy, jj.color, angulo, G.fase === 'puttPotencia', esc, 1);
+      dibujarLineaApuntado(p, angulo, esc);
+    } else if (i !== G.turnoActual){
+      dibujarMuneco(p.sx, p.sy, jj.color, 0, false, esc, 0.6);
+    }
+  });
+
+  if (G.vuelo){
+    const vp = posicionVuelo();
+    const p = mundoAPantallaVerde(vp.x, vp.y, hoyo);
+    dibujarBolaEnVuelo(p.sx, p.sy, 0, esc);
+  }
+
+  dibujarMinimapa(hoyo);
+}
+
+function dibujarMinimapa(hoyo){
+  const mx = W - 78, my = 8, mw = 70, mh = 130;
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,12,30,.55)';
+  ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.fill();
+  ctx.clip();
+  const escY = (mh - 12) / (hoyo.yardas + 20);
+  const proj = (x,y) => ({ px: mx + mw/2 + x*0.55, py: my + mh - 6 - y*escY });
+
+  ctx.beginPath();
+  for (let y = 0; y <= hoyo.yardas; y += 20){
+    const fw = anchoEnD(hoyo, y);
+    const p = proj(fw.cx - fw.w/2, y);
+    if (y === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+  }
+  for (let y = hoyo.yardas; y >= 0; y -= 20){
+    const fw = anchoEnD(hoyo, y);
+    const p = proj(fw.cx + fw.w/2, y);
+    ctx.lineTo(p.px, p.py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(143,224,162,.55)';
+  ctx.fill();
+
+  hoyo.hazards.forEach(hz => {
+    const p = proj(hz.cx, hz.d);
+    ctx.fillStyle = hz.tipo === 'water' ? '#3E86D8' : '#E4C382';
+    ctx.beginPath(); ctx.ellipse(p.px, p.py, Math.max(1.5,hz.rx*0.55), Math.max(1.5,hz.ry*escY), 0, 0, Math.PI*2); ctx.fill();
+  });
+
+  const pv = proj(hoyo.verdeCentro.x, hoyo.verdeCentro.y);
+  ctx.fillStyle = '#57C46E';
+  ctx.beginPath(); ctx.arc(pv.px, pv.py, Math.max(2, hoyo.radioVerde*0.55), 0, Math.PI*2); ctx.fill();
+
+  G.jugadores.forEach(jj => {
+    const p = proj(jj.bola.x, jj.bola.y);
+    ctx.fillStyle = jj.color;
+    ctx.beginPath(); ctx.arc(p.px, p.py, jj === jugadorActivo() ? 3 : 2, 0, Math.PI*2); ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+/* ═══════════════════════ Bucle principal ═══════════════════════ */
+
+function dibujar(){
+  ctx.clearRect(0, 0, W, H);
+  if (!G) return;
+  const j = jugadorActivo();
+  const enVerde = j.lie === 'green' && (G.fase === 'puttApuntando' || G.fase === 'puttPotencia' || G.fase === 'puttVuelo');
+  if (enVerde) dibujarVerdeZoom(); else dibujarCorredor();
+}
+
+function bucle(){
+  if (G){
+    if (G.fase === 'vuelo' || G.fase === 'puttVuelo') actualizarVuelo();
+    if (G.fase === 'potencia' || G.fase === 'puttPotencia'){
+      const v = valorMedidorPotencia();
+      pintarMedidor(v, false);
+    } else if (G.fase === 'precision'){
+      const v = valorMedidorPrecision();
+      pintarMedidor(v, true);
+    }
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+
+function pintarMedidor(valor, esPrecision){
+  const pista = document.getElementById('medidorPista');
+  const marca = document.getElementById('medidorMarca');
+  const lbl = document.getElementById('medidorVal');
+  const anchoPista = pista.clientWidth || 300;
+  let pct;
+  if (esPrecision){
+    pct = (valor + 1) / 2 * 100;
+    lbl.textContent = (valor > 0.12 ? 'Desvío derecha' : valor < -0.12 ? 'Desvío izquierda' : '¡Centrado!');
+  } else {
+    pct = valor;
+    lbl.textContent = Math.round(valor) + '%';
+  }
+  marca.style.left = clamp(pct, 0, 100) + '%';
+}
+
+/* Evitar selección de texto al arrastrar en móvil, sin romper el toque */
+document.addEventListener('touchmove', e => {
+  if (e.target.closest && e.target.closest('button, canvas, input')) {
+    if (!e.target.closest('input')) e.preventDefault();
+  }
+}, { passive:false });
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('button, canvas')) e.preventDefault();
+});
+
+dibujar();
+</script>
+</body>
+</html>
